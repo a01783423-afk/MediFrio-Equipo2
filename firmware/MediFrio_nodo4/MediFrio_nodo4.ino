@@ -1,4 +1,3 @@
-// =====================================================================
 // MediFrío - nodo4: Presencia y ambiente exterior
 // Equipo 2 - Implementación del Internet de las Cosas - Etapa 4
 // Placa: NodeMCU 1.0 (ESP-12E Module)
@@ -9,19 +8,18 @@
 //   - LED verde prendido mientras hay presencia.
 //
 // Conexiones:
-//   DHT11 DATA ......... D5   (VCC 3.3 V, GND)
-//   PIR HC-SR501 OUT ... D6   (VCC desde VIN, pide 4.5 V o más)
-//   Divisor de batería . A0   (VIN -> 1k -> 1k -> A0 -> 1k -> GND, azules)
-//   LED verde + 330 ohm (beige) .. D2
+//   DHT11 DATA: D5 (VCC 3.3 V, GND)
+//   PIR HC-SR501 OUT: D6 (VCC desde VIN, pide 4.5 V o más)
+//   Divisor de batería: A0 (VIN -> 1k -> 1k -> A0 -> 1k -> GND, azules)
+//   LED verde + 330 ohm (beige): D2
 //
 // Librerías (Arduino IDE > Library Manager): PubSubClient (Nick O'Leary), DHT sensor library (Adafruit)
 //   y Adafruit Unified Sensor
-// =====================================================================
 #include <ESP8266WiFi.h>
 #include <PubSubClient.h>
 #include "DHT.h"
 
-// [CAMBIO ETAPA 4] Antes: Tec-IoT (corta MQTT cada 1-2 min).
+// Antes: Tec-IoT (corta MQTT cada 1-2 min).
 // Ahora los 5 nodos usan el mismo hotspot. En el celular se pone este nombre
 // y esta contraseña, y así nadie tiene que cambiar el código.
 #define WIFI_SSID "MediFrio"
@@ -42,7 +40,7 @@ const unsigned long CADA_ENVIO = 60000;   // un mensaje de datos por minuto
 
 // Ahorro de energía: true = el Wi-Fi se apaga y se prende cada 5 min para
 // mandar lo guardado (los eventos CRITICA salen al momento).
-// [CAMBIO ETAPA 4] Antes: false. Ahora: true para que las pilas duren más.
+// Antes: false. Ahora: true para que las pilas duren más.
 // Junto con esto, en Workbench:
 //   UPDATE nodos SET intervalo_envio_s = 300 WHERE id_nodo IN ('nodo2','nodo3','nodo4');
 // Para las pruebas P07 y P10 (ver cada mensaje al momento) se puede poner en false.
@@ -57,16 +55,16 @@ float hum = NAN;
 bool presencia = false;
 bool huboPresencia = false;   // si hubo alguien en el último minuto
 unsigned long inicioPresencia = 0;
-unsigned long ultimaDeteccion = 0;   // [CAMBIO ETAPA 4] última vez que el PIR marcó HIGH
+unsigned long ultimaDeteccion = 0;   // última vez que el PIR marcó HIGH
 
-// [CAMBIO ETAPA 4] Nuestro PIR manda pulsos de menos de 1 s y el LED casi no se veía.
+// Nuestro PIR manda pulsos de menos de 1 s y el LED casi no se veía.
 // La presencia se mantiene 3 s después de la última detección.
 const unsigned long PRESENCIA_MIN = 3000;
 
 unsigned long ultimaLectura = 0;
 unsigned long ultimoEnvio = 0;
 
-// ===================== WI-FI, MQTT Y COLA (igual en los 5 nodos) =====================
+// ---- Wi-Fi, MQTT y cola (igual en los 5 nodos) ----
 WiFiClient espClient;
 PubSubClient client(espClient);
 
@@ -111,7 +109,7 @@ void setup_wifi() {
   }
 }
 
-// Guarda un mensaje en la cola. El texto va SIN la llave final "}" porque
+// Guarda un mensaje en la cola. El texto va sin la llave final "}" porque
 // al mandarlo le agregamos cuántos segundos esperó ("espera").
 void guardarEnCola(String topico, String texto) {
   if (enCola >= TAM_COLA) {
@@ -181,7 +179,7 @@ void mandarEstado(String estado) {
   Serial.println("[MQTT] -> " + TOPICO_ESTADO + " " + texto);
 }
 
-// Reconexión SIN bloquear: intenta una vez cada 5 s y mientras tanto el
+// Reconexión sin bloquear: intenta una vez cada 5 s y mientras tanto el
 // nodo sigue midiendo y actuando (a diferencia del ejemplo de clase, que
 // se queda esperando en un while).
 void reconnect() {
@@ -227,10 +225,10 @@ void revisarConexion() {
   }
 }
 
-// ===================== MODO AHORRO (AHORRO_WIFI) =====================
+// ---- Modo ahorro (AHORRO_WIFI) ----
 // Con AHORRO_WIFI = true el Wi-Fi se apaga y el nodo sigue midiendo y
 // guardando en la cola. Cada 5 min (o si hay un evento CRITICA) prende el
-// Wi-Fi, manda todo lo guardado y lo vuelve a apagar. La placa NO se
+// Wi-Fi, manda todo lo guardado y lo vuelve a apagar. La placa no se
 // reinicia (no es deep sleep), así que no se pierde nada.
 const unsigned long CADA_CONEXION = 300000;       // 5 min con el Wi-Fi apagado
 const unsigned long TIEMPO_MAX_CONEXION = 20000;  // si en 20 s no logra mandar, se rinde hasta la siguiente vuelta
@@ -287,14 +285,14 @@ void iniciarConexion() {
   client.setSocketTimeout(3);  // si el broker no contesta, no se queda trabado mucho tiempo
   espClient.setTimeout(3000);
 }
-// ===================== FIN DE LA PARTE COMÚN =====================
+// ---- Fin de la parte común ----
 
-// ===================== BATERÍA =====================
+// ---- Batería ----
 // Divisor en A0 con 3 resistencias azules de 1 kOhm: VIN - 1k - 1k - A0 - 1k - GND.
 // A0 recibe 1/3 del voltaje de las pilas, así que el voltaje real es A0 x 3
 const float FACTOR_DIVISOR = 3.0;
-// [ETAPA 4] Se deja en false a propósito: con USB o power bank marca un voltaje
-// falso y puede mandar bateria_baja. Cambiar a true SOLO en el nodo que ya
+// Se deja en false a propósito: con USB o power bank marca un voltaje
+// falso y puede mandar bateria_baja. Cambiar a true solo en el nodo que ya
 // esté conectado a las 4 pilas AA (nodos 1, 4 y 5 miden batería; el nodo3 va con power bank).
 const bool CON_PILAS = false;
 const float BATERIA_BAJA = 4.8;    // volts
@@ -318,7 +316,7 @@ void revisarBateria(float voltaje) {
     mandarEvento("bateria_baja", "inicio", "ADVERTENCIA", voltaje, 0);
   }
 }
-// ===================== PARTE DEL NODO 4 =====================
+// ---- Parte del nodo 4 ----
 
 void callback(char* topic, byte* payload, unsigned int length) {
   // este nodo no recibe mensajes
@@ -328,7 +326,7 @@ void revisarPir() {
   if (millis() < 30000) return;   // el PIR tarda unos 30 s en estabilizarse al encender
   bool hayAlguien = digitalRead(PIN_PIR) == HIGH;
   if (hayAlguien) ultimaDeteccion = millis();
-  // [CAMBIO ETAPA 4] sigue habiendo presencia si el PIR marcó en los últimos 3 s
+  // sigue habiendo presencia si el PIR marcó en los últimos 3 s
   hayAlguien = hayAlguien || (presencia && millis() - ultimaDeteccion < PRESENCIA_MIN);
   if (hayAlguien && !presencia) {
     presencia = true;

@@ -1,20 +1,18 @@
-// =====================================================================
 // MediFrío - Backend (Etapa 4 / entrega final)
 //
 //   Nodos --MQTT--> broker.hivemq.com --> [este backend] --SQL--> MySQL
 //   Usuario / Node-RED --HTTP--> [API] --MQTT--> nodo1 (ventilador)
 //
-// Es el ÚNICO que escribe en MySQL. Hace 3 cosas:
+// Es el único que escribe en MySQL. Hace 3 cosas:
 //   1. Escucha los mensajes de los nodos y los guarda en MySQL.
 //   2. Cada 30 s revisa qué nodos dejaron de reportar y manda el color
 //      del semáforo (verde / amarillo / rojo) al nodo5.
 //   3. Tiene una API HTTP (con x-api-key) para consultar datos y mandar
 //      comandos al ventilador. El tablero de Node-RED usa esta API.
 //
-// [CAMBIO ETAPA 4 - tablero] Rutas nuevas para Node-RED:
+// Rutas nuevas para Node-RED:
 //   GET /api/ultimas, GET /api/historial, GET /api/indicadores
 //   y filtro ?nivel= en GET /api/eventos. Las rutas de antes no cambian.
-// =====================================================================
 const express = require('express');
 const mqtt = require('mqtt');
 const mysql = require('mysql2/promise');
@@ -27,7 +25,7 @@ const BASE = `${cfg.prefijoEquipo}/cadenaFrio`;
 const VARIABLES = ['temp', 'hum', 'acc_z', 'dist', 'luz', 'pres', 'bat_v'];
 
 // dateStrings: fechas como texto 'AAAA-MM-DD hh:mm:ss' (hora de la laptop)
-// decimalNumbers: [CAMBIO ETAPA 4] que SUM() y ROUND() regresen números y no texto
+// decimalNumbers: que SUM() y ROUND() regresen números y no texto
 const db = mysql.createPool({ ...cfg.db, dateStrings: true, decimalNumbers: true });
 
 function log(texto) {
@@ -109,7 +107,7 @@ async function guardarEstado(msg) {
   await marcarEnLinea(msg.nodo);
 }
 
-// [CAMBIO ETAPA 4 - tablero] Lo que el tablero necesita saber y que no está en MySQL:
+// Lo que el tablero necesita saber y que no está en MySQL:
 // el modo del ventilador (último comando) y el último color del semáforo.
 const sistema = {
   modoVentilador: 'AUTO',     // se actualiza con el mensaje retenido de nodo1/comandos
@@ -122,7 +120,7 @@ const cliente = mqtt.connect(cfg.mqttUrl, { clientId: `${cfg.prefijoEquipo}-back
 cliente.on('connect', () => {
   log(`Conectado al broker ${cfg.mqttUrl}`);
   cliente.subscribe([`${BASE}/+/datos`, `${BASE}/+/eventos`, `${BASE}/+/estado`,
-    `${BASE}/nodo1/comandos`]);   // [CAMBIO ETAPA 4] para saber el modo del ventilador
+    `${BASE}/nodo1/comandos`]);   // para saber el modo del ventilador
 });
 cliente.on('error', (e) => log(`Error MQTT: ${e.message}`));
 
@@ -130,7 +128,7 @@ cliente.on('message', async (topico, payload) => {
   const texto = payload.toString();
   log(`MQTT <- ${topico} ${texto}`);
 
-  // [CAMBIO ETAPA 4] Los comandos son texto simple (ON/OFF/AUTO), no JSON.
+  // Los comandos son texto simple (ON/OFF/AUTO), no JSON.
   // Como el comando va con retain, al arrancar el backend recibe el último.
   if (topico === `${BASE}/nodo1/comandos`) {
     if (['ON', 'OFF', 'AUTO'].includes(texto)) sistema.modoVentilador = texto;
@@ -198,7 +196,7 @@ async function revisarRed() {
   }
   // retain: el nodo5 recibe el último color aunque se conecte después
   cliente.publish(`${BASE}/estadoGeneral`, color, { retain: true });
-  sistema.semaforo = color;                       // [CAMBIO ETAPA 4] para el tablero
+  sistema.semaforo = color;                       // para el tablero
   sistema.ultimaRevision = new Date().toLocaleString('es-MX');
   log(`Revisión: semáforo en ${color}`);
 }
@@ -237,7 +235,7 @@ app.get('/api/mediciones', async (req, res) => {
 });
 
 // Últimos eventos: /api/eventos?nodo=nodo3&limit=10
-// [CAMBIO ETAPA 4] Filtro opcional por nivel: /api/eventos?nivel=ADVERTENCIA,CRITICA
+// Filtro opcional por nivel: /api/eventos?nivel=ADVERTENCIA,CRITICA
 app.get('/api/eventos', async (req, res) => {
   const nodo = req.query.nodo || '%';
   const limite = Number(req.query.limit) || 20;
@@ -251,7 +249,7 @@ app.get('/api/eventos', async (req, res) => {
   res.json(filas);
 });
 
-// [CAMBIO ETAPA 4 - tablero] Último valor de cada sensor (consulta C1) con su límite
+// Último valor de cada sensor (consulta C1) con su límite
 // y si está dentro o fuera. /api/ultimas
 app.get('/api/ultimas', async (req, res) => {
   const [filas] = await db.query(
@@ -276,7 +274,7 @@ app.get('/api/ultimas', async (req, res) => {
   res.json(filas);
 });
 
-// [CAMBIO ETAPA 4 - tablero] Serie de tiempo de una variable para las gráficas.
+// Serie de tiempo de una variable para las gráficas.
 // /api/historial?variable=temp&horas=6   (máximo 48 h; solo lecturas válidas)
 app.get('/api/historial', async (req, res) => {
   const variable = req.query.variable || 'temp';
@@ -292,7 +290,7 @@ app.get('/api/historial', async (req, res) => {
   res.json(filas);
 });
 
-// [CAMBIO ETAPA 4 - tablero] Los indicadores del caso de aplicación en un periodo.
+// Los indicadores del caso de aplicación en un periodo.
 // /api/indicadores?horas=24
 // Regresa un objeto con: sistema (semáforo y ventilador), temperatura (I1), aperturas (I2),
 // impactos (I3), orientacion (I4), energia_red (I5), luz y presencia (extra).

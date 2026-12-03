@@ -1,8 +1,6 @@
--- =====================================================================
 -- MediFrío - Avance 3
 -- 02_catalogos.sql : carga nodos, variables y sensores
 -- Se puede correr varias veces (actualiza en lugar de duplicar).
--- =====================================================================
 USE medifrio;
 
 INSERT INTO nodos (id_nodo, funcion, ubicacion, intervalo_envio_s) VALUES
@@ -36,7 +34,7 @@ ON DUPLICATE KEY UPDATE nombre = VALUES(nombre), unidad = VALUES(unidad),
 INSERT INTO sensores (id_sensor, id_nodo, id_variable, modelo, interfaz, pin) VALUES
  ('N1_temp', 'nodo1', 'temp',  'DHT11',            '1 cable', 'D5'),
  ('N1_hum',  'nodo1', 'hum',   'DHT11',            '1 cable', 'D5'),
- ('N1_batv', 'nodo1', 'bat_v', 'Divisor 20k/10k',  'ADC',     'A0'),   -- [CAMBIO ETAPA 4] 3 de 10 kOhm
+ ('N1_batv', 'nodo1', 'bat_v', 'Divisor 20k/10k',  'ADC',     'A0'),   -- 3 de 10 kOhm
  ('N2_accz', 'nodo2', 'acc_z', 'ADXL335 (HW-013)', 'ADC',     'A0'),
  ('N3_dist', 'nodo3', 'dist',  'HC-SR04',          'Pulsos',  'D6/D7'),
  ('N3_luz',  'nodo3', 'luz',   'Fotorresistencia', 'ADC',     'A0'),

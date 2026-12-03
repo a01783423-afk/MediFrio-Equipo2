@@ -1,6 +1,6 @@
 // MediFrío - configuración del backend
 // 1) Copiar este archivo como config.js   2) Poner la contraseña real de MySQL
-// config.js NO se sube a GitHub (está en .gitignore)
+// config.js no se sube a GitHub porque lleva las contraseñas reales
 module.exports = {
   puertoHttp: 3000,
   apiKey: 'PONER_UNA_LLAVE',         // la misma llave que se manda en x-api-key y que va en Node-RED (nodo Configuración)

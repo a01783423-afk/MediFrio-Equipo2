@@ -1,4 +1,3 @@
-// =====================================================================
 // MediFrío - nodo5: Segundo punto de temperatura y semáforo
 // Equipo 2 - Implementación del Internet de las Cosas - Etapa 4
 // Placa: NodeMCU 1.0 (ESP-12E Module)
@@ -10,18 +9,17 @@
 //     muestra el color que manda el backend en BASE/estadoGeneral.
 //
 // Conexiones:
-//   DHT11 DATA ......... D5   (VCC 3.3 V, GND)
+//   DHT11 DATA: D5 (VCC 3.3 V, GND)
 //   LED RGB cátodo común: R -> D1, G -> D2, B -> D6 (cada uno con 330 ohm, beige)
-//   Divisor de batería . A0   (VIN -> 1k -> 1k -> A0 -> 1k -> GND, azules)
+//   Divisor de batería: A0 (VIN -> 1k -> 1k -> A0 -> 1k -> GND, azules)
 //
 // Librerías (Arduino IDE > Library Manager): PubSubClient (Nick O'Leary), DHT sensor library (Adafruit)
 //   y Adafruit Unified Sensor
-// =====================================================================
 #include <ESP8266WiFi.h>
 #include <PubSubClient.h>
 #include "DHT.h"
 
-// [CAMBIO ETAPA 4] Antes: Tec-IoT (corta MQTT cada 1-2 min).
+// Antes: Tec-IoT (corta MQTT cada 1-2 min).
 // Ahora los 5 nodos usan el mismo hotspot. En el celular se pone este nombre
 // y esta contraseña, y así nadie tiene que cambiar el código.
 #define WIFI_SSID "MediFrio"
@@ -66,7 +64,7 @@ unsigned long inicioAlta = 0, inicioBaja = 0, inicioHum = 0;
 unsigned long ultimaLectura = 0;
 unsigned long ultimoEnvio = 0;
 
-// ===================== WI-FI, MQTT Y COLA (igual en los 5 nodos) =====================
+// ---- Wi-Fi, MQTT y cola (igual en los 5 nodos) ----
 WiFiClient espClient;
 PubSubClient client(espClient);
 
@@ -111,7 +109,7 @@ void setup_wifi() {
   }
 }
 
-// Guarda un mensaje en la cola. El texto va SIN la llave final "}" porque
+// Guarda un mensaje en la cola. El texto va sin la llave final "}" porque
 // al mandarlo le agregamos cuántos segundos esperó ("espera").
 void guardarEnCola(String topico, String texto) {
   if (enCola >= TAM_COLA) {
@@ -181,7 +179,7 @@ void mandarEstado(String estado) {
   Serial.println("[MQTT] -> " + TOPICO_ESTADO + " " + texto);
 }
 
-// Reconexión SIN bloquear: intenta una vez cada 5 s y mientras tanto el
+// Reconexión sin bloquear: intenta una vez cada 5 s y mientras tanto el
 // nodo sigue midiendo y actuando (a diferencia del ejemplo de clase, que
 // se queda esperando en un while).
 void reconnect() {
@@ -228,10 +226,10 @@ void revisarConexion() {
   }
 }
 
-// ===================== MODO AHORRO (AHORRO_WIFI) =====================
+// ---- Modo ahorro (AHORRO_WIFI) ----
 // Con AHORRO_WIFI = true el Wi-Fi se apaga y el nodo sigue midiendo y
 // guardando en la cola. Cada 5 min (o si hay un evento CRITICA) prende el
-// Wi-Fi, manda todo lo guardado y lo vuelve a apagar. La placa NO se
+// Wi-Fi, manda todo lo guardado y lo vuelve a apagar. La placa no se
 // reinicia (no es deep sleep), así que no se pierde nada.
 const unsigned long CADA_CONEXION = 300000;       // 5 min con el Wi-Fi apagado
 const unsigned long TIEMPO_MAX_CONEXION = 20000;  // si en 20 s no logra mandar, se rinde hasta la siguiente vuelta
@@ -288,14 +286,14 @@ void iniciarConexion() {
   client.setSocketTimeout(3);  // si el broker no contesta, no se queda trabado mucho tiempo
   espClient.setTimeout(3000);
 }
-// ===================== FIN DE LA PARTE COMÚN =====================
+// ---- Fin de la parte común ----
 
-// ===================== BATERÍA =====================
+// ---- Batería ----
 // Divisor en A0 con 3 resistencias azules de 1 kOhm: VIN - 1k - 1k - A0 - 1k - GND.
 // A0 recibe 1/3 del voltaje de las pilas, así que el voltaje real es A0 x 3
 const float FACTOR_DIVISOR = 3.0;
-// [ETAPA 4] Se deja en false a propósito: con USB o power bank marca un voltaje
-// falso y puede mandar bateria_baja. Cambiar a true SOLO en el nodo que ya
+// Se deja en false a propósito: con USB o power bank marca un voltaje
+// falso y puede mandar bateria_baja. Cambiar a true solo en el nodo que ya
 // esté conectado a las 4 pilas AA (nodos 1, 4 y 5 miden batería; el nodo3 va con power bank).
 const bool CON_PILAS = false;
 const float BATERIA_BAJA = 4.8;    // volts
@@ -319,7 +317,7 @@ void revisarBateria(float voltaje) {
     mandarEvento("bateria_baja", "inicio", "ADVERTENCIA", voltaje, 0);
   }
 }
-// ===================== PARTE DEL NODO 5 =====================
+// ---- Parte del nodo 5 ----
 
 // Llega el color de toda la red desde el backend: verde, amarillo o rojo
 void callback(char* topic, byte* payload, unsigned int length) {

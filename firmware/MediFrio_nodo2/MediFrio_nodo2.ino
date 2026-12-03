@@ -1,4 +1,3 @@
-// =====================================================================
 // MediFrío - nodo2: Golpes y orientación
 // Equipo 2 - Implementación del Internet de las Cosas - Etapa 4
 // Placa: NodeMCU 1.0 (ESP-12E Module)
@@ -13,14 +12,13 @@
 //   HW-013 (ADXL335): VCC 3.3 V, GND, X -> 1Y0, Y -> 1Y1, Z -> 1Y2 del 74HC4052
 //   74HC4052: VCC (pin 16) 3.3 V; GND (8), VEE (7) y E (6) a GND;
 //             S0 (10) -> D3, S1 (9) -> D4, común 1Z (13) -> A0
-//   LED rojo + 330 ohm (beige) ... D2
+//   LED rojo + 330 ohm (beige): D2
 //
 // Librerías (Arduino IDE > Library Manager): PubSubClient (Nick O'Leary)
-// =====================================================================
 #include <ESP8266WiFi.h>
 #include <PubSubClient.h>
 
-// [CAMBIO ETAPA 4] Antes: Tec-IoT (corta MQTT cada 1-2 min).
+// Antes: Tec-IoT (corta MQTT cada 1-2 min).
 // Ahora los 5 nodos usan el mismo hotspot. En el celular se pone este nombre
 // y esta contraseña, y así nadie tiene que cambiar el código.
 #define WIFI_SSID "MediFrio"
@@ -41,7 +39,7 @@ const unsigned long CADA_ENVIO = 60000;   // un mensaje de datos por minuto
 
 // Ahorro de energía: true = el Wi-Fi se apaga y se prende cada 5 min para
 // mandar lo guardado (los eventos CRITICA salen al momento).
-// [CAMBIO ETAPA 4] Antes: false. Ahora: true para que las pilas duren más.
+// Antes: false. Ahora: true para que las pilas duren más.
 // Junto con esto, en Workbench:
 //   UPDATE nodos SET intervalo_envio_s = 300 WHERE id_nodo IN ('nodo2','nodo3','nodo4');
 // Para las pruebas P07 y P10 (ver cada mensaje al momento) se puede poner en false.
@@ -53,7 +51,7 @@ const bool AHORRO_WIFI = true;
 // Canales del multiplexor: 0 = X, 1 = Y, 2 = Z (todos salen por A0)
 // Calibración (prueba P01): poner cada eje hacia arriba y hacia abajo y anotar A0
 //   CERO = (arriba + abajo) / 2        CUENTAS_POR_G = (arriba - abajo) / 2
-// [CAMBIO ETAPA 4] Valores medidos por Juan Pablo el 27/11 (antes: 512, 512, 512 y 102)
+// Valores medidos por Juan Pablo el 27/11 (antes: 512, 512, 512 y 102)
 //   X: arriba 634, abajo 423      Y: arriba 637, abajo 430      Z: arriba 585.78, abajo 393.31
 //   CUENTAS_POR_G = promedio de los 3 ejes (105.5, 103.5 y 96.24)
 const float CERO_X = 528.5;
@@ -80,7 +78,7 @@ unsigned long inclinadaDesde = 0;  // 0 = no está inclinada
 bool malOrientada = false;
 unsigned long inicioOrientacion = 0;
 
-// ===================== WI-FI, MQTT Y COLA (igual en los 5 nodos) =====================
+// ---- Wi-Fi, MQTT y cola (igual en los 5 nodos) ----
 WiFiClient espClient;
 PubSubClient client(espClient);
 
@@ -125,7 +123,7 @@ void setup_wifi() {
   }
 }
 
-// Guarda un mensaje en la cola. El texto va SIN la llave final "}" porque
+// Guarda un mensaje en la cola. El texto va sin la llave final "}" porque
 // al mandarlo le agregamos cuántos segundos esperó ("espera").
 void guardarEnCola(String topico, String texto) {
   if (enCola >= TAM_COLA) {
@@ -195,7 +193,7 @@ void mandarEstado(String estado) {
   Serial.println("[MQTT] -> " + TOPICO_ESTADO + " " + texto);
 }
 
-// Reconexión SIN bloquear: intenta una vez cada 5 s y mientras tanto el
+// Reconexión sin bloquear: intenta una vez cada 5 s y mientras tanto el
 // nodo sigue midiendo y actuando (a diferencia del ejemplo de clase, que
 // se queda esperando en un while).
 void reconnect() {
@@ -241,10 +239,10 @@ void revisarConexion() {
   }
 }
 
-// ===================== MODO AHORRO (AHORRO_WIFI) =====================
+// ---- Modo ahorro (AHORRO_WIFI) ----
 // Con AHORRO_WIFI = true el Wi-Fi se apaga y el nodo sigue midiendo y
 // guardando en la cola. Cada 5 min (o si hay un evento CRITICA) prende el
-// Wi-Fi, manda todo lo guardado y lo vuelve a apagar. La placa NO se
+// Wi-Fi, manda todo lo guardado y lo vuelve a apagar. La placa no se
 // reinicia (no es deep sleep), así que no se pierde nada.
 const unsigned long CADA_CONEXION = 300000;       // 5 min con el Wi-Fi apagado
 const unsigned long TIEMPO_MAX_CONEXION = 20000;  // si en 20 s no logra mandar, se rinde hasta la siguiente vuelta
@@ -301,8 +299,8 @@ void iniciarConexion() {
   client.setSocketTimeout(3);  // si el broker no contesta, no se queda trabado mucho tiempo
   espClient.setTimeout(3000);
 }
-// ===================== FIN DE LA PARTE COMÚN =====================
-// ===================== PARTE DEL NODO 2 =====================
+// ---- Fin de la parte común ----
+// ---- Parte del nodo 2 ----
 
 void callback(char* topic, byte* payload, unsigned int length) {
   // este nodo no recibe mensajes

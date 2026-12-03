@@ -1,10 +1,8 @@
--- =====================================================================
 -- MediFrío - Avance 3
 -- 01_esquema.sql : crea la base medifrio y sus 5 tablas
 -- Ejecutar en MySQL Workbench (o: mysql -u root -p < 01_esquema.sql)
 -- OJO: si ya habían corrido una versión anterior de este script, primero
 -- ejecuten  DROP DATABASE medifrio;  (borra todo) y luego este archivo.
--- =====================================================================
 
 CREATE DATABASE IF NOT EXISTS medifrio
   CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;

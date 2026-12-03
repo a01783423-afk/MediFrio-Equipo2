@@ -1,27 +1,25 @@
-// =====================================================================
 // MediFrío - nodo3: Apertura de la tapa y luz
 // Equipo 2 - Implementación del Internet de las Cosas - Etapa 4
 // Placa: NodeMCU 1.0 (ESP-12E Module)
 //
 // Qué hace:
 //   - Al arrancar mide la distancia a la tapa cerrada y la luz a oscuras
-//     (encender con la tapa CERRADA).
+//     (encender con la tapa cerrada).
 //   - Cada segundo mide; si la distancia cambia más de 3 cm, la tapa se abrió.
 //     Si estuvo abierta más de 60 s, el cierre se marca como ADVERTENCIA.
 //   - La fotorresistencia en A0 mide la luz. LED amarillo = tapa abierta.
 //
 // Conexiones:
-//   HC-SR04 TRIG ....... D6   (VCC 5 V)
-//   HC-SR04 ECHO ....... D7   (ECHO -> 1k -> D7 -> 1k -> 1k -> GND, azules)
-//   Fotorresistencia ... A0   (3V3 -> fotorresistencia -> A0 -> 1k azul -> GND)
+//   HC-SR04 TRIG: D6 (VCC 5 V)
+//   HC-SR04 ECHO: D7 (ECHO -> 1k -> D7 -> 1k -> 1k -> GND, azules)
+//   Fotorresistencia: A0 (3V3 -> fotorresistencia -> A0 -> 1k azul -> GND)
 //   LED amarillo + 330 ohm (beige) D2
 //
 // Librerías (Arduino IDE > Library Manager): PubSubClient (Nick O'Leary)
-// =====================================================================
 #include <ESP8266WiFi.h>
 #include <PubSubClient.h>
 
-// [CAMBIO ETAPA 4] Antes: Tec-IoT (corta MQTT cada 1-2 min).
+// Antes: Tec-IoT (corta MQTT cada 1-2 min).
 // Ahora los 5 nodos usan el mismo hotspot. En el celular se pone este nombre
 // y esta contraseña, y así nadie tiene que cambiar el código.
 #define WIFI_SSID "MediFrio"
@@ -42,7 +40,7 @@ const unsigned long CADA_ENVIO = 60000;   // un mensaje de datos por minuto
 
 // Ahorro de energía: true = el Wi-Fi se apaga y se prende cada 5 min para
 // mandar lo guardado (los eventos CRITICA salen al momento).
-// [CAMBIO ETAPA 4] Antes: false. Ahora: true para que las pilas duren más.
+// Antes: false. Ahora: true para que las pilas duren más.
 // Junto con esto, en Workbench:
 //   UPDATE nodos SET intervalo_envio_s = 300 WHERE id_nodo IN ('nodo2','nodo3','nodo4');
 // Para las pruebas P07 y P10 (ver cada mensaje al momento) se puede poner en false.
@@ -54,22 +52,22 @@ const bool AHORRO_WIFI = true;
 
 const float MARGEN_CM = 3.0;      // si la distancia cambia más de 3 cm, la tapa está abierta
 const int MARGEN_LUZ = 30;        // si A0 sube más de 30 sobre la oscuridad, hay luz
-// [CAMBIO ETAPA 4] Los sensores eran muy sensibles: con una o dos lecturas raras
+// Los sensores eran muy sensibles: con una o dos lecturas raras
 // mandaban apertura o luz y al segundo siguiente el fin. Ahora un cambio cuenta
 // solo si se repite en 3 lecturas seguidas (3 s), tanto para abrir como para cerrar.
 // La luz se apaga hasta que baja a la mitad del margen (así no rebota en el límite).
 const int LECTURAS_SEGUIDAS = 3;
 const unsigned long ABIERTA_MUCHO = 60;   // más de 60 s abierta = ADVERTENCIA
 
-float distCerrada = 0;   // se miden al arrancar: encender con la tapa CERRADA y a oscuras
+float distCerrada = 0;   // se miden al arrancar: encender con la tapa cerrada y a oscuras
 int luzOscuridad = 0;
 
 float dist = 0;
 int luz = 0;
 int lecturasAbierta = 0;   // lecturas seguidas con la tapa abierta (evita falsas alarmas)
-int lecturasCerrada = 0;   // [CAMBIO ETAPA 4] lecturas seguidas con la tapa cerrada
-int lecturasLuz = 0;       // [CAMBIO ETAPA 4] lecturas seguidas con luz
-int lecturasOscuro = 0;    // [CAMBIO ETAPA 4] lecturas seguidas sin luz
+int lecturasCerrada = 0;   // lecturas seguidas con la tapa cerrada
+int lecturasLuz = 0;       // lecturas seguidas con luz
+int lecturasOscuro = 0;    // lecturas seguidas sin luz
 bool abierta = false;
 unsigned long inicioApertura = 0;
 bool hayLuz = false;
@@ -78,7 +76,7 @@ unsigned long inicioLuz = 0;
 unsigned long ultimaLectura = 0;
 unsigned long ultimoEnvio = 0;
 
-// ===================== WI-FI, MQTT Y COLA (igual en los 5 nodos) =====================
+// ---- Wi-Fi, MQTT y cola (igual en los 5 nodos) ----
 WiFiClient espClient;
 PubSubClient client(espClient);
 
@@ -123,7 +121,7 @@ void setup_wifi() {
   }
 }
 
-// Guarda un mensaje en la cola. El texto va SIN la llave final "}" porque
+// Guarda un mensaje en la cola. El texto va sin la llave final "}" porque
 // al mandarlo le agregamos cuántos segundos esperó ("espera").
 void guardarEnCola(String topico, String texto) {
   if (enCola >= TAM_COLA) {
@@ -193,7 +191,7 @@ void mandarEstado(String estado) {
   Serial.println("[MQTT] -> " + TOPICO_ESTADO + " " + texto);
 }
 
-// Reconexión SIN bloquear: intenta una vez cada 5 s y mientras tanto el
+// Reconexión sin bloquear: intenta una vez cada 5 s y mientras tanto el
 // nodo sigue midiendo y actuando (a diferencia del ejemplo de clase, que
 // se queda esperando en un while).
 void reconnect() {
@@ -239,10 +237,10 @@ void revisarConexion() {
   }
 }
 
-// ===================== MODO AHORRO (AHORRO_WIFI) =====================
+// ---- Modo ahorro (AHORRO_WIFI) ----
 // Con AHORRO_WIFI = true el Wi-Fi se apaga y el nodo sigue midiendo y
 // guardando en la cola. Cada 5 min (o si hay un evento CRITICA) prende el
-// Wi-Fi, manda todo lo guardado y lo vuelve a apagar. La placa NO se
+// Wi-Fi, manda todo lo guardado y lo vuelve a apagar. La placa no se
 // reinicia (no es deep sleep), así que no se pierde nada.
 const unsigned long CADA_CONEXION = 300000;       // 5 min con el Wi-Fi apagado
 const unsigned long TIEMPO_MAX_CONEXION = 20000;  // si en 20 s no logra mandar, se rinde hasta la siguiente vuelta
@@ -299,8 +297,8 @@ void iniciarConexion() {
   client.setSocketTimeout(3);  // si el broker no contesta, no se queda trabado mucho tiempo
   espClient.setTimeout(3000);
 }
-// ===================== FIN DE LA PARTE COMÚN =====================
-// ===================== PARTE DEL NODO 3 =====================
+// ---- Fin de la parte común ----
+// ---- Parte del nodo 3 ----
 
 void callback(char* topic, byte* payload, unsigned int length) {
   // este nodo no recibe mensajes
@@ -351,7 +349,7 @@ void revisarTapa() {
     inicioApertura = millis();
     mandarEvento("apertura", "inicio", "INFORMATIVA", dist, 0);
   }
-  // Se cerró (también 3 lecturas seguidas)  [CAMBIO ETAPA 4]
+  // Se cerró (también 3 lecturas seguidas)
   if (abierta && lecturasCerrada >= LECTURAS_SEGUIDAS) {
     abierta = false;
     unsigned long duracion = (millis() - inicioApertura) / 1000;
@@ -365,7 +363,7 @@ void revisarTapa() {
 
 void revisarLuz() {
   luz = analogRead(A0);
-  // [CAMBIO ETAPA 4] prende arriba del margen, apaga abajo de la mitad del margen,
+  // prende arriba del margen, apaga abajo de la mitad del margen,
   // y en los dos casos tiene que repetirse 3 lecturas seguidas
   if (luz > luzOscuridad + MARGEN_LUZ) {
     lecturasLuz++;

@@ -1,8 +1,6 @@
--- =====================================================================
 -- MediFrío - Avance 3
 -- 04_consultas_verificacion.sql : consultas para sacar evidencias
 -- Correr una por una en Workbench y tomar captura del resultado.
--- =====================================================================
 USE medifrio;
 
 -- V-A. Últimos 10 registros guardados (comparar contra el monitor serie)
@@ -60,10 +58,8 @@ WHERE m.valida = 0
 ORDER BY m.id_medicion DESC
 LIMIT 20;
 
--- =====================================================================
 -- Consultas de los indicadores (Etapa 2). Para el Avance 3 basta con
 -- mostrar que regresan datos reales; el dashboard se arma en la Etapa 4.
--- =====================================================================
 
 -- C1. Última medición de cada sensor
 SELECT s.id_nodo, s.id_variable, m.valor, v.unidad, m.fecha_medicion

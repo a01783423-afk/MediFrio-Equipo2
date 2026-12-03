@@ -170,7 +170,7 @@
  {
   "id": "mf_g_temp",
   "type": "ui-group",
-  "name": "Temperatura (°C) — rango permitido 2 a 8 °C",
+  "name": "Temperatura (°C) - rango permitido 2 a 8 °C",
   "page": "mf_pg_monitoreo",
   "width": "6",
   "height": "1",
@@ -310,7 +310,7 @@
  {
   "id": "mf_g_hacc",
   "type": "ui-group",
-  "name": "Aceleración eje Z (g) — nodo2",
+  "name": "Aceleración eje Z (g) - nodo2",
   "page": "mf_pg_historial",
   "width": "4",
   "height": "1",
@@ -324,7 +324,7 @@
  {
   "id": "mf_g_hdist",
   "type": "ui-group",
-  "name": "Distancia a la tapa (cm) — nodo3",
+  "name": "Distancia a la tapa (cm) - nodo3",
   "page": "mf_pg_historial",
   "width": "4",
   "height": "1",
@@ -338,7 +338,7 @@
  {
   "id": "mf_g_hluz",
   "type": "ui-group",
-  "name": "Luz dentro de la caja (ADC 0-1023) — nodo3",
+  "name": "Luz dentro de la caja (ADC 0-1023) - nodo3",
   "page": "mf_pg_historial",
   "width": "4",
   "height": "1",
@@ -447,7 +447,7 @@
  {
   "id": "mfc004",
   "type": "comment",
-  "name": "1. Página Monitoreo — se actualiza cada 10 s",
+  "name": "1. Página Monitoreo - se actualiza cada 10 s",
   "info": "",
   "x": 198,
   "y": 210,
@@ -475,7 +475,7 @@
   "wires": [
    []
   ],
-  "format": "<template>\n  <div v-if=\"msg && msg.payload && msg.payload.sistema\" class=\"mf-estado\">\n    <div class=\"mf-sem\" :style=\"{ background: colores[msg.payload.sistema.semaforo] || '#9e9e9e' }\">\n      {{ (msg.payload.sistema.semaforo || 'sin dato').toUpperCase() }}\n    </div>\n    <div class=\"mf-col\">\n      <div class=\"mf-k\">Semáforo de la red</div>\n      <div class=\"mf-s\">{{ textoSemaforo[msg.payload.sistema.semaforo] || 'Esperando la primera revisión del backend' }}</div>\n      <div class=\"mf-s\">Revisión del backend: {{ msg.payload.sistema.ultima_revision || '—' }}</div>\n    </div>\n    <div class=\"mf-col\">\n      <div class=\"mf-k\">Nodos en línea</div>\n      <div class=\"mf-v\">{{ msg.payload.energia_red.nodos_en_linea }} / {{ msg.payload.energia_red.nodos_total }}</div>\n      <div class=\"mf-s\" v-if=\"msg.payload.energia_red.nodos_sin_conexion.length\">Sin conexión: {{ msg.payload.energia_red.nodos_sin_conexion.join(', ') }}</div>\n    </div>\n    <div class=\"mf-col\">\n      <div class=\"mf-k\">Tapa (nodo3)</div>\n      <div class=\"mf-v\">{{ msg.payload.aperturas.abierto_ahora ? 'ABIERTA' : 'Cerrada' }}</div>\n    </div>\n    <div class=\"mf-col\">\n      <div class=\"mf-k\">Orientación (nodo2)</div>\n      <div class=\"mf-v\">{{ msg.payload.orientacion.abierto_ahora ? 'INCORRECTA' : 'Correcta' }}</div>\n    </div>\n  </div>\n  <div v-else class=\"mf-s\">Esperando datos de la API…</div>\n  <div class=\"mf-src\">Origen: GET /api/indicadores (backend → MySQL) y semáforo calculado por el backend cada 30 s · actualización cada 10 s</div>\n</template>\n<script>\nexport default {\n  data () {\n    return {\n      colores: { verde: '#2e9d57', amarillo: '#e0a800', rojo: '#d23c3c' },\n      textoSemaforo: {\n        verde: 'Todo en orden: sin alarmas abiertas y los 5 nodos reportando',\n        amarillo: 'Advertencia abierta, golpe leve reciente o un nodo sin reportar',\n        rojo: 'Alarma CRÍTICA abierta (temperatura alta u orientación) o golpe fuerte reciente'\n      }\n    }\n  }\n}\n</script>\n<style>\n.mf-estado { display:flex; gap:24px; align-items:center; flex-wrap:wrap; }\n.mf-sem { width:120px; height:120px; border-radius:50%; color:#fff; font-weight:700; font-size:18px;\n          display:flex; align-items:center; justify-content:center; box-shadow:0 2px 6px rgba(0,0,0,.25); }\n.mf-col { min-width:150px; }\n.mf-k { font-size:13px; color:#5b6b76; text-transform:uppercase; letter-spacing:.04em; }\n.mf-v { font-size:26px; font-weight:700; color:#0b3d5c; }\n.mf-s { font-size:13px; color:#5b6b76; }\n.mf-src { margin-top:10px; font-size:11px; color:#8a99a3; }\n</style>",
+  "format": "<template>\n  <div v-if=\"msg && msg.payload && msg.payload.sistema\" class=\"mf-estado\">\n    <div class=\"mf-sem\" :style=\"{ background: colores[msg.payload.sistema.semaforo] || '#9e9e9e' }\">\n      {{ (msg.payload.sistema.semaforo || 'sin dato').toUpperCase() }}\n    </div>\n    <div class=\"mf-col\">\n      <div class=\"mf-k\">Semáforo de la red</div>\n      <div class=\"mf-s\">{{ textoSemaforo[msg.payload.sistema.semaforo] || 'Esperando la primera revisión del backend' }}</div>\n      <div class=\"mf-s\">Revisión del backend: {{ msg.payload.sistema.ultima_revision || '-' }}</div>\n    </div>\n    <div class=\"mf-col\">\n      <div class=\"mf-k\">Nodos en línea</div>\n      <div class=\"mf-v\">{{ msg.payload.energia_red.nodos_en_linea }} / {{ msg.payload.energia_red.nodos_total }}</div>\n      <div class=\"mf-s\" v-if=\"msg.payload.energia_red.nodos_sin_conexion.length\">Sin conexión: {{ msg.payload.energia_red.nodos_sin_conexion.join(', ') }}</div>\n    </div>\n    <div class=\"mf-col\">\n      <div class=\"mf-k\">Tapa (nodo3)</div>\n      <div class=\"mf-v\">{{ msg.payload.aperturas.abierto_ahora ? 'ABIERTA' : 'Cerrada' }}</div>\n    </div>\n    <div class=\"mf-col\">\n      <div class=\"mf-k\">Orientación (nodo2)</div>\n      <div class=\"mf-v\">{{ msg.payload.orientacion.abierto_ahora ? 'INCORRECTA' : 'Correcta' }}</div>\n    </div>\n  </div>\n  <div v-else class=\"mf-s\">Esperando datos de la API…</div>\n  <div class=\"mf-src\">Origen: GET /api/indicadores (backend -> MySQL) y semáforo calculado por el backend cada 30 s · actualización cada 10 s</div>\n</template>\n<script>\nexport default {\n  data () {\n    return {\n      colores: { verde: '#2e9d57', amarillo: '#e0a800', rojo: '#d23c3c' },\n      textoSemaforo: {\n        verde: 'Todo en orden: sin alarmas abiertas y los 5 nodos reportando',\n        amarillo: 'Advertencia abierta, golpe leve reciente o un nodo sin reportar',\n        rojo: 'Alarma CRÍTICA abierta (temperatura alta u orientación) o golpe fuerte reciente'\n      }\n    }\n  }\n}\n</script>\n<style>\n.mf-estado { display:flex; gap:24px; align-items:center; flex-wrap:wrap; }\n.mf-sem { width:120px; height:120px; border-radius:50%; color:#fff; font-weight:700; font-size:18px;\n          display:flex; align-items:center; justify-content:center; box-shadow:0 2px 6px rgba(0,0,0,.25); }\n.mf-col { min-width:150px; }\n.mf-k { font-size:13px; color:#5b6b76; text-transform:uppercase; letter-spacing:.04em; }\n.mf-v { font-size:26px; font-weight:700; color:#0b3d5c; }\n.mf-s { font-size:13px; color:#5b6b76; }\n.mf-src { margin-top:10px; font-size:11px; color:#8a99a3; }\n</style>",
   "z": "mf_tab_tablero"
  },
  {
@@ -1013,7 +1013,7 @@
   "id": "mff021",
   "type": "function",
   "name": "tabla de nodos",
-  "func": "// /api/nodos -> tabla de conectividad\nconst t = (s) => s === null ? '—' : (s < 60 ? s + ' s' : Math.round(s / 60) + ' min');\nconst tabla = msg.payload.map(n => ({\n  nodo: n.id_nodo,\n  funcion: n.funcion,\n  conexion: n.en_linea ? 'EN LÍNEA' : 'SIN CONEXIÓN',\n  estado: n.estado,\n  sin_reportar: t(n.seg_sin_reportar),\n  pendientes: n.pendientes\n}));\nconst nota = { payload: 'Los nodos 2, 3 y 4 usan el modo ahorro: prenden el Wi-Fi cada 5 min, así que es normal que tengan hasta 5 min sin reportar. ' +\n  'El backend marca SIN CONEXIÓN a un nodo que no manda nada en 2 intervalos + 60 s. Fuente: GET /api/nodos, cada 10 s.' };\nreturn [{ payload: tabla }, nota];",
+  "func": "// /api/nodos -> tabla de conectividad\nconst t = (s) => s === null ? '-' : (s < 60 ? s + ' s' : Math.round(s / 60) + ' min');\nconst tabla = msg.payload.map(n => ({\n  nodo: n.id_nodo,\n  funcion: n.funcion,\n  conexion: n.en_linea ? 'EN LÍNEA' : 'SIN CONEXIÓN',\n  estado: n.estado,\n  sin_reportar: t(n.seg_sin_reportar),\n  pendientes: n.pendientes\n}));\nconst nota = { payload: 'Los nodos 2, 3 y 4 usan el modo ahorro: prenden el Wi-Fi cada 5 min, así que es normal que tengan hasta 5 min sin reportar. ' +\n  'El backend marca SIN CONEXIÓN a un nodo que no manda nada en 2 intervalos + 60 s. Fuente: GET /api/nodos, cada 10 s.' };\nreturn [{ payload: tabla }, nota];",
   "outputs": 2,
   "timeout": 0,
   "noerr": 0,
@@ -1125,7 +1125,7 @@
  {
   "id": "mfc025",
   "type": "comment",
-  "name": "Control del ventilador: botones → POST /api/comando → MQTT nodo1/comandos",
+  "name": "Control del ventilador: botones -> POST /api/comando -> MQTT nodo1/comandos",
   "info": "",
   "x": 302,
   "y": 735,
@@ -1484,7 +1484,7 @@
  {
   "id": "mfc038",
   "type": "comment",
-  "name": "2. Página Indicadores — cada 30 s o al cambiar el periodo",
+  "name": "2. Página Indicadores - cada 30 s o al cambiar el periodo",
   "info": "",
   "x": 245,
   "y": 945,
@@ -1563,7 +1563,7 @@
   "wires": [
    []
   ],
-  "format": "<template>\n  <div v-if=\"msg && msg.payload && msg.payload.temperatura\">\n    <div class=\"mf-per\">Periodo: últimas {{ msg.payload.periodo_horas }} h · Origen: GET /api/indicadores (consultas SQL sobre mediciones y eventos)</div>\n    <div class=\"mf-grid\">\n      <div class=\"mf-card\" :class=\"claseTemp\">\n        <div class=\"mf-t\">I1 · Tiempo dentro de 2–8 °C</div>\n        <div class=\"mf-n\">{{ pctTemp }} %</div>\n        <div class=\"mf-d\">{{ minFuera }} min fuera de rango (arriba: {{ sum('minutos_arriba') }}, abajo: {{ sum('minutos_abajo') }})</div>\n        <div class=\"mf-d\">Nodos 1 y 5 · cada medición = 1 min</div>\n      </div>\n      <div class=\"mf-card\" :class=\"msg.payload.aperturas.advertencias ? 'mf-adv' : 'mf-ok'\">\n        <div class=\"mf-t\">I2 · Aperturas de la tapa</div>\n        <div class=\"mf-n\">{{ msg.payload.aperturas.cantidad }}</div>\n        <div class=\"mf-d\">{{ msg.payload.aperturas.segundos_total }} s abierta en total · la más larga {{ msg.payload.aperturas.mas_largo_s }} s</div>\n        <div class=\"mf-d\">De más de 60 s: {{ msg.payload.aperturas.advertencias }} · nodo3</div>\n      </div>\n      <div class=\"mf-card\" :class=\"msg.payload.impactos.fuertes ? 'mf-crit' : (msg.payload.impactos.leves ? 'mf-adv' : 'mf-ok')\">\n        <div class=\"mf-t\">I3 · Impactos</div>\n        <div class=\"mf-n\">{{ msg.payload.impactos.cantidad }}</div>\n        <div class=\"mf-d\">Leves (1–2 g): {{ msg.payload.impactos.leves }} · fuertes (&gt; 2 g): {{ msg.payload.impactos.fuertes }}</div>\n        <div class=\"mf-d\">Golpe más fuerte: {{ msg.payload.impactos.max_g }} g · nodo2</div>\n      </div>\n      <div class=\"mf-card\" :class=\"msg.payload.orientacion.abierto_ahora ? 'mf-crit' : (msg.payload.orientacion.cantidad ? 'mf-adv' : 'mf-ok')\">\n        <div class=\"mf-t\">I4 · Orientación incorrecta</div>\n        <div class=\"mf-n\">{{ msg.payload.orientacion.cantidad }}</div>\n        <div class=\"mf-d\">{{ msg.payload.orientacion.segundos_total }} s mal orientada (inclinada &gt; 45° por 10 s o más)</div>\n        <div class=\"mf-d\">{{ msg.payload.orientacion.abierto_ahora ? 'AHORA: mal orientada' : 'Ahora: correcta' }} · nodo2</div>\n      </div>\n      <div class=\"mf-card\" :class=\"msg.payload.energia_red.nodos_en_linea < msg.payload.energia_red.nodos_total || bateriaBaja ? 'mf-adv' : 'mf-ok'\">\n        <div class=\"mf-t\">I5 · Red y energía</div>\n        <div class=\"mf-n\">{{ msg.payload.energia_red.nodos_en_linea }}/{{ msg.payload.energia_red.nodos_total }}</div>\n        <div class=\"mf-d\">nodos en línea · cortes de red: {{ msg.payload.energia_red.cortes_conexion }} ({{ msg.payload.energia_red.segundos_sin_conexion }} s sin conexión)</div>\n        <div class=\"mf-d\" v-if=\"msg.payload.energia_red.baterias.length\">\n          Batería: <span v-for=\"b in msg.payload.energia_red.baterias\" :key=\"b.nodo\">{{ b.nodo }} {{ b.volts }} V{{ b.baja ? ' (BAJA)' : '' }} &nbsp;</span>\n        </div>\n        <div class=\"mf-d\" v-else>Batería: sin lecturas (nodos con USB o power bank)</div>\n      </div>\n      <div class=\"mf-card mf-info\">\n        <div class=\"mf-t\">Extra · Luz y presencia</div>\n        <div class=\"mf-n\">{{ msg.payload.luz.cantidad }} / {{ msg.payload.presencia.cantidad }}</div>\n        <div class=\"mf-d\">Exposiciones a luz: {{ msg.payload.luz.cantidad }} ({{ msg.payload.luz.segundos_total }} s) · nodo3</div>\n        <div class=\"mf-d\">Detecciones de presencia junto al contenedor: {{ msg.payload.presencia.cantidad }} · nodo4 (PIR)</div>\n      </div>\n    </div>\n  </div>\n  <div v-else>Esperando datos de la API…</div>\n</template>\n<script>\nexport default {\n  computed: {\n    t () { return this.msg.payload.temperatura || [] },\n    medidos () { return this.t.reduce((a, r) => a + r.minutos_medidos, 0) },\n    minFuera () { return this.sum('minutos_arriba') + this.sum('minutos_abajo') },\n    pctTemp () { return this.medidos ? (100 * (this.medidos - this.minFuera) / this.medidos).toFixed(1) : '—' },\n    claseTemp () { return this.minFuera === 0 ? 'mf-ok' : (this.pctTemp >= 95 ? 'mf-adv' : 'mf-crit') },\n    bateriaBaja () { return this.msg.payload.energia_red.baterias.some(b => b.baja) }\n  },\n  methods: {\n    sum (k) { return this.t.reduce((a, r) => a + (r[k] || 0), 0) }\n  }\n}\n</script>\n<style>\n.mf-per { font-size:12px; color:#5b6b76; margin-bottom:8px; }\n.mf-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:12px; }\n.mf-card { border-radius:8px; padding:12px 14px; border-left:6px solid #2e9d57; background:#f7faf8; }\n.mf-card.mf-ok { border-left-color:#2e9d57; background:#f2f9f4; }\n.mf-card.mf-adv { border-left-color:#e0a800; background:#fffaeb; }\n.mf-card.mf-crit { border-left-color:#d23c3c; background:#fdf1f1; }\n.mf-card.mf-info { border-left-color:#0b6e99; background:#eef6fa; }\n.mf-t { font-size:13px; font-weight:600; color:#0b3d5c; }\n.mf-n { font-size:34px; font-weight:700; color:#0b3d5c; line-height:1.2; }\n.mf-d { font-size:12px; color:#5b6b76; }\n</style>",
+  "format": "<template>\n  <div v-if=\"msg && msg.payload && msg.payload.temperatura\">\n    <div class=\"mf-per\">Periodo: últimas {{ msg.payload.periodo_horas }} h · Origen: GET /api/indicadores (consultas SQL sobre mediciones y eventos)</div>\n    <div class=\"mf-grid\">\n      <div class=\"mf-card\" :class=\"claseTemp\">\n        <div class=\"mf-t\">I1 · Tiempo dentro de 2–8 °C</div>\n        <div class=\"mf-n\">{{ pctTemp }} %</div>\n        <div class=\"mf-d\">{{ minFuera }} min fuera de rango (arriba: {{ sum('minutos_arriba') }}, abajo: {{ sum('minutos_abajo') }})</div>\n        <div class=\"mf-d\">Nodos 1 y 5 · cada medición = 1 min</div>\n      </div>\n      <div class=\"mf-card\" :class=\"msg.payload.aperturas.advertencias ? 'mf-adv' : 'mf-ok'\">\n        <div class=\"mf-t\">I2 · Aperturas de la tapa</div>\n        <div class=\"mf-n\">{{ msg.payload.aperturas.cantidad }}</div>\n        <div class=\"mf-d\">{{ msg.payload.aperturas.segundos_total }} s abierta en total · la más larga {{ msg.payload.aperturas.mas_largo_s }} s</div>\n        <div class=\"mf-d\">De más de 60 s: {{ msg.payload.aperturas.advertencias }} · nodo3</div>\n      </div>\n      <div class=\"mf-card\" :class=\"msg.payload.impactos.fuertes ? 'mf-crit' : (msg.payload.impactos.leves ? 'mf-adv' : 'mf-ok')\">\n        <div class=\"mf-t\">I3 · Impactos</div>\n        <div class=\"mf-n\">{{ msg.payload.impactos.cantidad }}</div>\n        <div class=\"mf-d\">Leves (1–2 g): {{ msg.payload.impactos.leves }} · fuertes (&gt; 2 g): {{ msg.payload.impactos.fuertes }}</div>\n        <div class=\"mf-d\">Golpe más fuerte: {{ msg.payload.impactos.max_g }} g · nodo2</div>\n      </div>\n      <div class=\"mf-card\" :class=\"msg.payload.orientacion.abierto_ahora ? 'mf-crit' : (msg.payload.orientacion.cantidad ? 'mf-adv' : 'mf-ok')\">\n        <div class=\"mf-t\">I4 · Orientación incorrecta</div>\n        <div class=\"mf-n\">{{ msg.payload.orientacion.cantidad }}</div>\n        <div class=\"mf-d\">{{ msg.payload.orientacion.segundos_total }} s mal orientada (inclinada &gt; 45° por 10 s o más)</div>\n        <div class=\"mf-d\">{{ msg.payload.orientacion.abierto_ahora ? 'AHORA: mal orientada' : 'Ahora: correcta' }} · nodo2</div>\n      </div>\n      <div class=\"mf-card\" :class=\"msg.payload.energia_red.nodos_en_linea < msg.payload.energia_red.nodos_total || bateriaBaja ? 'mf-adv' : 'mf-ok'\">\n        <div class=\"mf-t\">I5 · Red y energía</div>\n        <div class=\"mf-n\">{{ msg.payload.energia_red.nodos_en_linea }}/{{ msg.payload.energia_red.nodos_total }}</div>\n        <div class=\"mf-d\">nodos en línea · cortes de red: {{ msg.payload.energia_red.cortes_conexion }} ({{ msg.payload.energia_red.segundos_sin_conexion }} s sin conexión)</div>\n        <div class=\"mf-d\" v-if=\"msg.payload.energia_red.baterias.length\">\n          Batería: <span v-for=\"b in msg.payload.energia_red.baterias\" :key=\"b.nodo\">{{ b.nodo }} {{ b.volts }} V{{ b.baja ? ' (BAJA)' : '' }} &nbsp;</span>\n        </div>\n        <div class=\"mf-d\" v-else>Batería: sin lecturas (nodos con USB o power bank)</div>\n      </div>\n      <div class=\"mf-card mf-info\">\n        <div class=\"mf-t\">Extra · Luz y presencia</div>\n        <div class=\"mf-n\">{{ msg.payload.luz.cantidad }} / {{ msg.payload.presencia.cantidad }}</div>\n        <div class=\"mf-d\">Exposiciones a luz: {{ msg.payload.luz.cantidad }} ({{ msg.payload.luz.segundos_total }} s) · nodo3</div>\n        <div class=\"mf-d\">Detecciones de presencia junto al contenedor: {{ msg.payload.presencia.cantidad }} · nodo4 (PIR)</div>\n      </div>\n    </div>\n  </div>\n  <div v-else>Esperando datos de la API…</div>\n</template>\n<script>\nexport default {\n  computed: {\n    t () { return this.msg.payload.temperatura || [] },\n    medidos () { return this.t.reduce((a, r) => a + r.minutos_medidos, 0) },\n    minFuera () { return this.sum('minutos_arriba') + this.sum('minutos_abajo') },\n    pctTemp () { return this.medidos ? (100 * (this.medidos - this.minFuera) / this.medidos).toFixed(1) : '-' },\n    claseTemp () { return this.minFuera === 0 ? 'mf-ok' : (this.pctTemp >= 95 ? 'mf-adv' : 'mf-crit') },\n    bateriaBaja () { return this.msg.payload.energia_red.baterias.some(b => b.baja) }\n  },\n  methods: {\n    sum (k) { return this.t.reduce((a, r) => a + (r[k] || 0), 0) }\n  }\n}\n</script>\n<style>\n.mf-per { font-size:12px; color:#5b6b76; margin-bottom:8px; }\n.mf-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:12px; }\n.mf-card { border-radius:8px; padding:12px 14px; border-left:6px solid #2e9d57; background:#f7faf8; }\n.mf-card.mf-ok { border-left-color:#2e9d57; background:#f2f9f4; }\n.mf-card.mf-adv { border-left-color:#e0a800; background:#fffaeb; }\n.mf-card.mf-crit { border-left-color:#d23c3c; background:#fdf1f1; }\n.mf-card.mf-info { border-left-color:#0b6e99; background:#eef6fa; }\n.mf-t { font-size:13px; font-weight:600; color:#0b3d5c; }\n.mf-n { font-size:34px; font-weight:700; color:#0b3d5c; line-height:1.2; }\n.mf-d { font-size:12px; color:#5b6b76; }\n</style>",
   "z": "mf_tab_tablero"
  },
  {
@@ -1823,7 +1823,7 @@
  {
   "id": "mfc049",
   "type": "comment",
-  "name": "3. Página Historial — gráficas cada 60 s o al cambiar el periodo; eventos cada 10 s",
+  "name": "3. Página Historial - gráficas cada 60 s o al cambiar el periodo; eventos cada 10 s",
   "info": "",
   "x": 338,
   "y": 1200,
@@ -2857,7 +2857,7 @@
   "id": "mff083",
   "type": "function",
   "name": "formato eventos",
-  "func": "// Fuente: GET /api/eventos?limit=30 (tabla eventos de MySQL)\nmsg.payload = msg.payload.map(e => ({ ...e, valor: e.valor === null ? '—' : e.valor, duracion_s: e.duracion_s === null ? '—' : e.duracion_s, diferido: e.diferido ? 'sí' : 'no' }));\nreturn msg;",
+  "func": "// Fuente: GET /api/eventos?limit=30 (tabla eventos de MySQL)\nmsg.payload = msg.payload.map(e => ({ ...e, valor: e.valor === null ? '-' : e.valor, duracion_s: e.duracion_s === null ? '-' : e.duracion_s, diferido: e.diferido ? 'sí' : 'no' }));\nreturn msg;",
   "outputs": 1,
   "timeout": 0,
   "noerr": 0,

@@ -1,4 +1,3 @@
-// =====================================================================
 // MediFrío - nodo1: Control térmico
 // Equipo 2 - Implementación del Internet de las Cosas - Etapa 4
 // Placa: NodeMCU 1.0 (ESP-12E Module)
@@ -8,24 +7,23 @@
 //   - Temperatura arriba de 8 °C: alarma CRITICA y prende el ventilador
 //     (se apaga abajo de 7 °C). Abajo de 2 °C o humedad arriba de 80 %: ADVERTENCIA.
 //   - Recibe comandos por MQTT en BASE/nodo1/comandos: ON, OFF o AUTO.
-//   - [CAMBIO ETAPA 4] En AUTO el ventilador dura máximo 5 min prendido y
+//   - En AUTO el ventilador dura máximo 5 min prendido y
 //     descansa 5 min (manda VENTILADOR_PAUSA).
-//   - [CAMBIO ETAPA 4 - tablero] Avisa por nodo1/estado cada vez que el ventilador
+//   - Avisa por nodo1/estado cada vez que el ventilador
 //     prende, apaga o entra en descanso (antes solo al recibir un comando).
 //
 // Conexiones:
-//   DHT11 DATA ......... D5   (VCC 3.3 V, GND)
-//   Relevador IN ....... D1   (relevador y ventilador a 5 V)
-//   Divisor de batería . A0   (VIN -> 10k -> 10k -> A0 -> 10k -> GND)  [CAMBIO ETAPA 4: antes 1k]
+//   DHT11 DATA: D5 (VCC 3.3 V, GND)
+//   Relevador IN: D1 (relevador y ventilador a 5 V)
+//   Divisor de batería: A0 (VIN -> 10k -> 10k -> A0 -> 10k -> GND)
 //
 // Librerías (Arduino IDE > Library Manager): PubSubClient (Nick O'Leary), DHT sensor library (Adafruit)
 //   y Adafruit Unified Sensor
-// =====================================================================
 #include <ESP8266WiFi.h>
 #include <PubSubClient.h>
 #include "DHT.h"
 
-// [CAMBIO ETAPA 4] Antes: Tec-IoT (corta MQTT cada 1-2 min).
+// Antes: Tec-IoT (corta MQTT cada 1-2 min).
 // Ahora los 5 nodos usan el mismo hotspot. En el celular se pone este nombre
 // y esta contraseña, y así nadie tiene que cambiar el código.
 #define WIFI_SSID "MediFrio"
@@ -62,7 +60,7 @@ float hum = NAN;
 String modo = "AUTO";            // AUTO, ON u OFF (se cambia desde la API)
 bool ventilador = false;
 
-// [CAMBIO ETAPA 4] Límite del ventilador en AUTO: máximo 5 min prendido y
+// Límite del ventilador en AUTO: máximo 5 min prendido y
 // luego 5 min de descanso (cuida el ventilador y gasta menos energía).
 // Con ON u OFF manda el comando y no hay límite.
 const unsigned long VENT_MAX_PRENDIDO = 300000;   // 5 min
@@ -77,7 +75,7 @@ unsigned long inicioAlta = 0, inicioBaja = 0, inicioHum = 0;
 unsigned long ultimaLectura = 0;
 unsigned long ultimoEnvio = 0;
 
-// ===================== WI-FI, MQTT Y COLA (igual en los 5 nodos) =====================
+// ---- Wi-Fi, MQTT y cola (igual en los 5 nodos) ----
 WiFiClient espClient;
 PubSubClient client(espClient);
 
@@ -122,7 +120,7 @@ void setup_wifi() {
   }
 }
 
-// Guarda un mensaje en la cola. El texto va SIN la llave final "}" porque
+// Guarda un mensaje en la cola. El texto va sin la llave final "}" porque
 // al mandarlo le agregamos cuántos segundos esperó ("espera").
 void guardarEnCola(String topico, String texto) {
   if (enCola >= TAM_COLA) {
@@ -192,7 +190,7 @@ void mandarEstado(String estado) {
   Serial.println("[MQTT] -> " + TOPICO_ESTADO + " " + texto);
 }
 
-// Reconexión SIN bloquear: intenta una vez cada 5 s y mientras tanto el
+// Reconexión sin bloquear: intenta una vez cada 5 s y mientras tanto el
 // nodo sigue midiendo y actuando (a diferencia del ejemplo de clase, que
 // se queda esperando en un while).
 void reconnect() {
@@ -204,7 +202,7 @@ void reconnect() {
     Serial.println(" conectado al broker!");
     client.subscribe(TOPICO_COMANDOS.c_str());
     mandarEstado("EN_LINEA");
-    // [CAMBIO ETAPA 4 - tablero] Solo en el nodo1: después de EN_LINEA manda cómo está
+    // Solo en el nodo1: después de EN_LINEA manda cómo está
     // el ventilador, para que el tablero no se quede con "EN_LINEA" como último estado.
     mandarEstado(estadoVentilador());
   } else {
@@ -242,10 +240,10 @@ void revisarConexion() {
   }
 }
 
-// ===================== MODO AHORRO (AHORRO_WIFI) =====================
+// ---- Modo ahorro (AHORRO_WIFI) ----
 // Con AHORRO_WIFI = true el Wi-Fi se apaga y el nodo sigue midiendo y
 // guardando en la cola. Cada 5 min (o si hay un evento CRITICA) prende el
-// Wi-Fi, manda todo lo guardado y lo vuelve a apagar. La placa NO se
+// Wi-Fi, manda todo lo guardado y lo vuelve a apagar. La placa no se
 // reinicia (no es deep sleep), así que no se pierde nada.
 const unsigned long CADA_CONEXION = 300000;       // 5 min con el Wi-Fi apagado
 const unsigned long TIEMPO_MAX_CONEXION = 20000;  // si en 20 s no logra mandar, se rinde hasta la siguiente vuelta
@@ -302,18 +300,18 @@ void iniciarConexion() {
   client.setSocketTimeout(3);  // si el broker no contesta, no se queda trabado mucho tiempo
   espClient.setTimeout(3000);
 }
-// ===================== FIN DE LA PARTE COMÚN =====================
+// ---- Fin de la parte común ----
 
-// ===================== BATERÍA =====================
-// [CAMBIO ETAPA 4] Divisor en A0 con 3 resistencias de 10 kOhm (antes 1 kOhm):
+// ---- Batería ----
+// Divisor en A0 con 3 resistencias de 10 kOhm (antes 1 kOhm):
 //   VIN - 10k - 10k - A0 - 10k - GND
 // En teoría A0 recibe 1/3 del voltaje de las pilas (factor 3). Pero el NodeMCU trae
 // en A0 su propio divisor interno de 220k + 100k = 320k, que queda en paralelo con
 // la resistencia de abajo: 10k || 320k = 9.7k. Factor real = (20k + 9.7k) / 9.7k = 3.06.
 // Con 1k ese efecto era tan chico que 3.0 estaba bien; con 10k ya se nota (~2 %).
 const float FACTOR_DIVISOR = 3.06;
-// [ETAPA 4] Se deja en false a propósito: con USB o power bank marca un voltaje
-// falso y puede mandar bateria_baja. Cambiar a true SOLO en el nodo que ya
+// Se deja en false a propósito: con USB o power bank marca un voltaje
+// falso y puede mandar bateria_baja. Cambiar a true solo en el nodo que ya
 // esté conectado a las 4 pilas AA (nodos 1, 4 y 5 miden batería; el nodo3 va con power bank).
 const bool CON_PILAS = false;
 const float BATERIA_BAJA = 4.8;    // volts
@@ -337,7 +335,7 @@ void revisarBateria(float voltaje) {
     mandarEvento("bateria_baja", "inicio", "ADVERTENCIA", voltaje, 0);
   }
 }
-// ===================== PARTE DEL NODO 1 =====================
+// ---- Parte del nodo 1 ----
 
 // Llega un comando por MQTT. Es texto simple: ON, OFF o AUTO
 void callback(char* topic, byte* payload, unsigned int length) {
@@ -348,10 +346,10 @@ void callback(char* topic, byte* payload, unsigned int length) {
   Serial.println("[CMD] llegó: " + mensaje);
   if (mensaje == "ON" || mensaje == "OFF" || mensaje == "AUTO") {
     modo = mensaje;
-    enDescanso = false;   // [CAMBIO ETAPA 4] un comando nuevo cancela el descanso
+    enDescanso = false;   // un comando nuevo cancela el descanso
     bool antes = ventilador;
     controlarVentilador();
-    // [CAMBIO ETAPA 4 - tablero] Si el ventilador cambió, controlarVentilador() ya
+    // Si el ventilador cambió, controlarVentilador() ya
     // mandó el estado. Si no cambió, se manda aquí como confirmación del comando.
     if (ventilador == antes) {
       mandarEstado(estadoVentilador());
@@ -359,7 +357,7 @@ void callback(char* topic, byte* payload, unsigned int length) {
   }
 }
 
-// [CAMBIO ETAPA 4 - tablero] Texto del estado del ventilador para nodo1/estado
+// Texto del estado del ventilador para nodo1/estado
 String estadoVentilador() {
   if (enDescanso) return "VENTILADOR_PAUSA";
   return ventilador ? "VENTILADOR_ON" : "VENTILADOR_OFF";
@@ -374,7 +372,7 @@ void controlarVentilador() {
   } else {
     encender = alarmaAlta;   // AUTO: solo con temperatura alta
 
-    // [CAMBIO ETAPA 4] Límite de 5 min prendido / 5 min de descanso
+    // Límite de 5 min prendido / 5 min de descanso
     if (enDescanso) {
       if (millis() - descansoDesde >= VENT_DESCANSO) {
         enDescanso = false;
@@ -394,12 +392,12 @@ void controlarVentilador() {
   }
   if (encender != ventilador) {
     ventilador = encender;
-    if (ventilador) ventiladorDesde = millis();   // [CAMBIO ETAPA 4]
+    if (ventilador) ventiladorDesde = millis();
     // Nuestro relevador se activa con LOW (prueba del clic: hizo clic con IN en GND).
     // LOW = relevador cerrado = ventilador prendido; HIGH = apagado.
     digitalWrite(PIN_RELE, ventilador ? LOW : HIGH);
     Serial.println(ventilador ? "[ACTUADOR] ventilador ENCENDIDO" : "[ACTUADOR] ventilador APAGADO");
-    // [CAMBIO ETAPA 4 - tablero] Antes solo se avisaba con un comando; en AUTO el
+    // Antes solo se avisaba con un comando; en AUTO el
     // ventilador prendía sin avisar y el tablero no lo veía. Ahora avisa en cada cambio.
     mandarEstado(estadoVentilador());
   }
