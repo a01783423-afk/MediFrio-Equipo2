@@ -1,43 +1,26 @@
-// MediFrío - Backend (Etapa 4 / entrega final)
-//
-//   Nodos --MQTT--> broker.hivemq.com --> [este backend] --SQL--> MySQL
-//   Usuario / Node-RED --HTTP--> [API] --MQTT--> nodo1 (ventilador)
-//
-// Es el único que escribe en MySQL. Hace 3 cosas:
-//   1. Escucha los mensajes de los nodos y los guarda en MySQL.
-//   2. Cada 30 s revisa qué nodos dejaron de reportar y manda el color
-//      del semáforo (verde / amarillo / rojo) al nodo5.
-//   3. Tiene una API HTTP (con x-api-key) para consultar datos y mandar
-//      comandos al ventilador. El tablero de Node-RED usa esta API.
-//
-// Rutas nuevas para Node-RED:
-//   GET /api/ultimas, GET /api/historial, GET /api/indicadores
-//   y filtro ?nivel= en GET /api/eventos. Las rutas de antes no cambian.
+// MediFrío - backend
+// Recibe lo que mandan los nodos por MQTT y lo guarda en MySQL (es lo único que escribe en la base).
+// Cada 30 s revisa qué nodos no han reportado y manda el color del semáforo al nodo5.
+// También tiene la API que usa Node-RED (todas las rutas piden x-api-key).
 const express = require('express');
 const mqtt = require('mqtt');
 const mysql = require('mysql2/promise');
 const cfg = require('./config');
 
-// Todos los tópicos empiezan así (el prefijo del equipo evita mezclarnos con otros)
 const BASE = `${cfg.prefijoEquipo}/cadenaFrio`;
 
-// Variables que pueden venir en un mensaje de datos
 const VARIABLES = ['temp', 'hum', 'acc_z', 'dist', 'luz', 'pres', 'bat_v'];
 
-// dateStrings: fechas como texto 'AAAA-MM-DD hh:mm:ss' (hora de la laptop)
-// decimalNumbers: que SUM() y ROUND() regresen números y no texto
+// dateStrings para que las fechas salgan como texto y decimalNumbers para que SUM() regrese número
 const db = mysql.createPool({ ...cfg.db, dateStrings: true, decimalNumbers: true });
 
 function log(texto) {
   console.log(`[${new Date().toLocaleString('es-MX')}] ${texto}`);
 }
 
-// ---------------------------------------------------------------------
-// 1. Mensajes de los nodos -> MySQL
-// ---------------------------------------------------------------------
+// ---- 1. Mensajes de los nodos -> MySQL ----
 
-// La hora la pone el backend. Si el mensaje esperó en la cola del nodo
-// (sin internet), el nodo manda "espera" en segundos y se la restamos.
+// si el mensaje esperó en la cola del nodo, se le resta "espera" a la hora
 function horaDeMedicion(msg) {
   const espera = Number(msg.espera) || 0;
   return new Date(Date.now() - espera * 1000);
@@ -53,12 +36,11 @@ async function marcarEnLinea(nodo) {
 // {"nodo":"nodo1","seq":15,"temp":5.2,"hum":71,"bat_v":4.95,"espera":0}
 async function guardarDatos(msg) {
   const fecha = horaDeMedicion(msg);
-  const diferido = Number(msg.espera) > 60;   // llegó más de 1 min tarde
+  const diferido = Number(msg.espera) > 60;
   for (const variable of VARIABLES) {
     if (msg[variable] === undefined) continue;
     const valor = Number(msg[variable]);
 
-    // ¿Qué sensor de este nodo mide esta variable? (y su rango físico)
     const [sensores] = await db.query(
       `SELECT s.id_sensor, v.rango_min, v.rango_max
        FROM sensores s JOIN variables v ON v.id_variable = s.id_variable
@@ -68,7 +50,7 @@ async function guardarDatos(msg) {
       continue;
     }
     const s = sensores[0];
-    // Fuera del rango del sensor se guarda igual, pero con valida = 0
+    // fuera del rango del sensor se guarda con valida = 0
     const valida = valor >= s.rango_min && valor <= s.rango_max;
 
     const [r] = await db.query(
@@ -86,7 +68,7 @@ async function guardarEvento(msg) {
   let inicio = fecha;
   let fin = null;
   let duracion = null;
-  if (msg.fase === 'fin') {          // en los de fin, el inicio = fin - duración
+  if (msg.fase === 'fin') {
     duracion = Number(msg.dur) || 0;
     fin = fecha;
     inicio = new Date(fecha.getTime() - duracion * 1000);
@@ -107,11 +89,10 @@ async function guardarEstado(msg) {
   await marcarEnLinea(msg.nodo);
 }
 
-// Lo que el tablero necesita saber y que no está en MySQL:
-// el modo del ventilador (último comando) y el último color del semáforo.
+// esto no está en MySQL, se guarda aquí para el tablero
 const sistema = {
-  modoVentilador: 'AUTO',     // se actualiza con el mensaje retenido de nodo1/comandos
-  semaforo: null,             // verde / amarillo / rojo (lo calcula revisarRed)
+  modoVentilador: 'AUTO',
+  semaforo: null,
   ultimaRevision: null
 };
 
@@ -120,7 +101,7 @@ const cliente = mqtt.connect(cfg.mqttUrl, { clientId: `${cfg.prefijoEquipo}-back
 cliente.on('connect', () => {
   log(`Conectado al broker ${cfg.mqttUrl}`);
   cliente.subscribe([`${BASE}/+/datos`, `${BASE}/+/eventos`, `${BASE}/+/estado`,
-    `${BASE}/nodo1/comandos`]);   // para saber el modo del ventilador
+    `${BASE}/nodo1/comandos`]);
 });
 cliente.on('error', (e) => log(`Error MQTT: ${e.message}`));
 
@@ -128,14 +109,12 @@ cliente.on('message', async (topico, payload) => {
   const texto = payload.toString();
   log(`MQTT <- ${topico} ${texto}`);
 
-  // Los comandos son texto simple (ON/OFF/AUTO), no JSON.
-  // Como el comando va con retain, al arrancar el backend recibe el último.
+  // los comandos llegan como texto (ON/OFF/AUTO) y con retain
   if (topico === `${BASE}/nodo1/comandos`) {
     if (['ON', 'OFF', 'AUTO'].includes(texto)) sistema.modoVentilador = texto;
     return;
   }
 
-  // El tópico termina en .../nodoX/tipo
   const partes = topico.split('/');
   const nodoDelTopico = partes[partes.length - 2];
   const tipo = partes[partes.length - 1];
@@ -161,26 +140,21 @@ cliente.on('message', async (topico, payload) => {
   }
 });
 
-// ---------------------------------------------------------------------
-// 2. Revisión cada 30 s: nodos sin reportar y color del semáforo
-// ---------------------------------------------------------------------
+// ---- 2. Revisión cada 30 s ----
 async function revisarRed() {
-  // Un nodo que no manda nada en 2 intervalos + 60 s se marca sin conexión
-  // (intervalo 60 s -> 3 min; con el modo ahorro, intervalo 300 s -> 11 min)
+  // sin conexión = no mandó nada en 2 intervalos + 60 s (3 min, o 11 min con modo ahorro)
   const [r] = await db.query(
     `UPDATE nodos SET en_linea = 0, estado = 'SIN_CONEXION'
      WHERE en_linea = 1
        AND ultimo_mensaje < NOW() - INTERVAL (2 * intervalo_envio_s + 60) SECOND`);
   if (r.affectedRows > 0) log(`Revisión: ${r.affectedRows} nodo(s) dejaron de reportar`);
 
-  // Alarmas que siguen abiertas: su último evento de ese tipo es un "inicio"
   const [abiertas] = await db.query(
     `SELECT e.id_nodo, e.tipo, e.nivel FROM eventos e
      WHERE e.fase = 'inicio' AND e.nivel IN ('CRITICA', 'ADVERTENCIA')
        AND e.inicio > NOW() - INTERVAL 1 DAY
        AND e.id_evento = (SELECT MAX(x.id_evento) FROM eventos x
                           WHERE x.id_nodo = e.id_nodo AND x.tipo = e.tipo)`);
-  // Golpes de los últimos 10 minutos
   const [golpes] = await db.query(
     `SELECT id_nodo, tipo, nivel FROM eventos
      WHERE fase = 'puntual' AND inicio > NOW() - INTERVAL 10 MINUTE`);
@@ -194,9 +168,8 @@ async function revisarRed() {
   } else if (alarmas.length > 0 || sinConexion.length > 0) {
     color = 'amarillo';
   }
-  // retain: el nodo5 recibe el último color aunque se conecte después
   cliente.publish(`${BASE}/estadoGeneral`, color, { retain: true });
-  sistema.semaforo = color;                       // para el tablero
+  sistema.semaforo = color;
   sistema.ultimaRevision = new Date().toLocaleString('es-MX');
   log(`Revisión: semáforo en ${color}`);
 }
@@ -205,20 +178,17 @@ setInterval(() => {
   revisarRed().catch((e) => log(`ERROR en la revisión: ${e.message}`));
 }, 30000);
 
-// ---------------------------------------------------------------------
-// 3. API HTTP
-// ---------------------------------------------------------------------
+// ---- 3. API HTTP ----
 const app = express();
 app.use(express.json());
 
-// Todas las rutas piden la llave en el encabezado x-api-key
 app.use('/api', (req, res, next) => {
   if (req.get('x-api-key') === cfg.apiKey) return next();
   log(`HTTP ${req.method} ${req.originalUrl} RECHAZADO: falta x-api-key`);
   res.status(401).json({ error: 'x-api-key inválida o ausente' });
 });
 
-// Últimas mediciones: /api/mediciones?nodo=nodo1&limit=10
+// GET /api/mediciones?nodo=nodo1&limit=10
 app.get('/api/mediciones', async (req, res) => {
   const nodo = req.query.nodo || '%';
   const limite = Number(req.query.limit) || 20;
@@ -234,8 +204,7 @@ app.get('/api/mediciones', async (req, res) => {
   res.json(filas);
 });
 
-// Últimos eventos: /api/eventos?nodo=nodo3&limit=10
-// Filtro opcional por nivel: /api/eventos?nivel=ADVERTENCIA,CRITICA
+// GET /api/eventos?nodo=nodo3&limit=10 (opcional: &nivel=CRITICA)
 app.get('/api/eventos', async (req, res) => {
   const nodo = req.query.nodo || '%';
   const limite = Number(req.query.limit) || 20;
@@ -249,8 +218,7 @@ app.get('/api/eventos', async (req, res) => {
   res.json(filas);
 });
 
-// Último valor de cada sensor (consulta C1) con su límite
-// y si está dentro o fuera. /api/ultimas
+// GET /api/ultimas: último valor de cada sensor y si está OK, ALTO o BAJO
 app.get('/api/ultimas', async (req, res) => {
   const [filas] = await db.query(
     `SELECT s.id_nodo, s.id_variable, v.nombre, m.valor, v.unidad,
@@ -264,7 +232,7 @@ app.get('/api/ultimas', async (req, res) => {
                             WHERE m2.id_sensor = m.id_sensor AND m2.valida = 1)
      ORDER BY s.id_nodo, s.id_variable`);
   for (const f of filas) {
-    // Los límites solo aplican dentro de la hielera (el nodo4 mide el ambiente de afuera)
+    // el nodo4 está afuera, ahí no aplican los límites
     let estado = 'OK';
     if (f.ubicacion === 'dentro' && f.lim_max !== null && f.valor > f.lim_max) estado = 'ALTO';
     if (f.ubicacion === 'dentro' && f.lim_min !== null && f.valor < f.lim_min) estado = 'BAJO';
@@ -274,8 +242,7 @@ app.get('/api/ultimas', async (req, res) => {
   res.json(filas);
 });
 
-// Serie de tiempo de una variable para las gráficas.
-// /api/historial?variable=temp&horas=6   (máximo 48 h; solo lecturas válidas)
+// GET /api/historial?variable=temp&horas=6 (para las gráficas)
 app.get('/api/historial', async (req, res) => {
   const variable = req.query.variable || 'temp';
   const horas = Math.min(Number(req.query.horas) || 6, 48);
@@ -290,16 +257,12 @@ app.get('/api/historial', async (req, res) => {
   res.json(filas);
 });
 
-// Los indicadores del caso de aplicación en un periodo.
-// /api/indicadores?horas=24
-// Regresa un objeto con: sistema (semáforo y ventilador), temperatura (I1), aperturas (I2),
-// impactos (I3), orientacion (I4), energia_red (I5), luz y presencia (extra).
+// GET /api/indicadores?horas=24: los 5 indicadores
 app.get('/api/indicadores', async (req, res) => {
   const horas = Math.min(Number(req.query.horas) || 24, 168);
-  const desde = `NOW() - INTERVAL ${horas} HOUR`;   // horas ya es un número
+  const desde = `NOW() - INTERVAL ${horas} HOUR`;
 
-  // I1. Tiempo en rango 2-8 °C por nodo de adentro. Cada medición = 1 min
-  //     (los nodos 1 y 5 mandan una por minuto).
+  // I1: cada medición de temperatura cuenta como 1 min
   const [temperatura] = await db.query(
     `SELECT s.id_nodo AS nodo,
             COUNT(*) AS minutos_medidos,
@@ -317,7 +280,6 @@ app.get('/api/indicadores', async (req, res) => {
        AND m.fecha_medicion >= ${desde}
      GROUP BY s.id_nodo ORDER BY s.id_nodo`);
 
-  // Eventos de un tipo en el periodo: cuántos, cuánto duraron y si sigue abierto
   async function resumenEvento(tipo) {
     const [[r]] = await db.query(
       `SELECT COUNT(*) AS cantidad,
@@ -327,7 +289,6 @@ app.get('/api/indicadores', async (req, res) => {
               COALESCE(SUM(nivel = 'CRITICA'), 0) AS criticas
        FROM eventos
        WHERE tipo = ? AND fase IN ('fin', 'puntual') AND inicio >= ${desde}`, [tipo]);
-    // Abierto ahora = el último evento de ese tipo es un "inicio"
     const [[ultimo]] = await db.query(
       'SELECT fase, inicio FROM eventos WHERE tipo = ? ORDER BY id_evento DESC LIMIT 1', [tipo]);
     r.abierto_ahora = ultimo !== undefined && ultimo.fase === 'inicio';
@@ -335,7 +296,7 @@ app.get('/api/indicadores', async (req, res) => {
     return r;
   }
 
-  // I3. Impactos: leves (1-2 g, ADVERTENCIA), fuertes (> 2 g, CRITICA) y el más fuerte
+  // I3: golpes leves (1-2 g) y fuertes (más de 2 g)
   const [[impactos]] = await db.query(
     `SELECT COUNT(*) AS cantidad,
             COALESCE(SUM(nivel = 'ADVERTENCIA'), 0) AS leves,
@@ -344,7 +305,7 @@ app.get('/api/indicadores', async (req, res) => {
      FROM eventos
      WHERE tipo = 'impacto' AND inicio >= ${desde}`);
 
-  // I5. Energía y red: nodos en línea, cortes de conexión y último voltaje de batería
+  // I5: nodos en línea, cortes de red y batería
   const [nodos] = await db.query('SELECT id_nodo, en_linea FROM nodos ORDER BY id_nodo');
   const [baterias] = await db.query(
     `SELECT s.id_nodo AS nodo, m.valor AS volts, m.fecha_medicion AS fecha,
@@ -391,7 +352,7 @@ app.get('/api/indicadores', async (req, res) => {
   res.json(respuesta);
 });
 
-// Estado de los 5 nodos
+// GET /api/nodos
 app.get('/api/nodos', async (req, res) => {
   const [filas] = await db.query(
     `SELECT id_nodo, funcion, estado, en_linea, ultimo_mensaje, pendientes,
@@ -401,7 +362,7 @@ app.get('/api/nodos', async (req, res) => {
   res.json(filas);
 });
 
-// Comando al ventilador: POST /api/comando con {"nodo":"nodo1","comando":"ON"}
+// POST /api/comando {"nodo":"nodo1","comando":"ON"}
 app.post('/api/comando', (req, res) => {
   const nodo = req.body.nodo;
   const comando = req.body.comando;
@@ -410,13 +371,12 @@ app.post('/api/comando', (req, res) => {
     return res.status(400).json({ error: 'usar {"nodo":"nodo1","comando":"ON" | "OFF" | "AUTO"}' });
   }
   const topico = `${BASE}/${nodo}/comandos`;
-  // retain: si el nodo1 se reconecta, vuelve a recibir el último comando
   cliente.publish(topico, comando, { retain: true });
   log(`HTTP POST /api/comando -> MQTT ${topico} ${comando}`);
   res.json({ ok: true, topico, comando });
 });
 
-// Si una consulta falla (por ejemplo, MySQL apagado), responde 500 en lugar de tumbar el programa
+// si falla MySQL regresa 500 y el programa sigue
 app.use((err, req, res, next) => {
   log(`ERROR en ${req.originalUrl}: ${err.message}`);
   res.status(500).json({ error: err.message });

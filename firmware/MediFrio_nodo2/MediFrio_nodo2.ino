@@ -1,59 +1,34 @@
-// MediFrío - nodo2: Golpes y orientación
-// Equipo 2 - Implementación del Internet de las Cosas - Etapa 4
-// Placa: NodeMCU 1.0 (ESP-12E Module)
-//
-// Qué hace:
-//   - Lee el eje Z del acelerómetro 100 veces por segundo para detectar golpes.
-//   - Cada segundo lee X, Y y Z; si Z baja de 0.7 g por 10 s, la caja está
-//     mal orientada (CRITICA).
-//   - LED rojo: 3 s después de un golpe o fijo mientras está mal orientada.
-//
-// Conexiones:
-//   HW-013 (ADXL335): VCC 3.3 V, GND, X -> 1Y0, Y -> 1Y1, Z -> 1Y2 del 74HC4052
-//   74HC4052: VCC (pin 16) 3.3 V; GND (8), VEE (7) y E (6) a GND;
-//             S0 (10) -> D3, S1 (9) -> D4, común 1Z (13) -> A0
-//   LED rojo + 330 ohm (beige): D2
-//
-// Librerías (Arduino IDE > Library Manager): PubSubClient (Nick O'Leary)
+// MediFrío - nodo2 (golpes y orientación)
+// ADXL335 por el multiplexor 74HC4052 (S0 en D3, S1 en D4, salida a A0) y LED rojo en D2.
+// Golpe = cambio de más de 1 g (más de 2 g es fuerte). Si Z baja de 0.7 g por 10 s está mal orientada.
+// Librería: PubSubClient
 #include <ESP8266WiFi.h>
 #include <PubSubClient.h>
 
-// Antes: Tec-IoT (corta MQTT cada 1-2 min).
-// Ahora los 5 nodos usan el mismo hotspot. En el celular se pone este nombre
-// y esta contraseña, y así nadie tiene que cambiar el código.
+// Hotspot del celular (con Tec-IoT se caía MQTT cada 1-2 min)
 #define WIFI_SSID "MediFrio"
 #define WIFI_PASSWORD "TU_CONTRASENA_WIFI"
 
-const char* MQTT_SERVER = "broker.hivemq.com";   // broker público que usamos en clase
+const char* MQTT_SERVER = "broker.hivemq.com";
 const char* NODO = "nodo2";
 const char* CLIENT_ID = "TC1004BEquipo2-nodo2";  // tiene que ser único en el broker
 
-// Todos los tópicos empiezan con esta ruta. "TC1004BEquipo2" es el prefijo de
-// nuestro equipo en el broker de clase (el mismo que usamos en las actividades).
 const String BASE = "TC1004BEquipo2/cadenaFrio/";
 const String TOPICO_DATOS   = BASE + NODO + "/datos";
 const String TOPICO_EVENTOS = BASE + NODO + "/eventos";
 const String TOPICO_ESTADO  = BASE + NODO + "/estado";
 
-const unsigned long CADA_ENVIO = 60000;   // un mensaje de datos por minuto
+const unsigned long CADA_ENVIO = 60000;
 
-// Ahorro de energía: true = el Wi-Fi se apaga y se prende cada 5 min para
-// mandar lo guardado (los eventos CRITICA salen al momento).
-// Antes: false. Ahora: true para que las pilas duren más.
-// Junto con esto, en Workbench:
-//   UPDATE nodos SET intervalo_envio_s = 300 WHERE id_nodo IN ('nodo2','nodo3','nodo4');
-// Para las pruebas P07 y P10 (ver cada mensaje al momento) se puede poner en false.
+// true = modo ahorro (el Wi-Fi se prende cada 5 min). Para P07 y P10 se puede poner false.
+// Con true hay que correr sql/05_etapa4_ahorro.sql
 const bool AHORRO_WIFI = true;
 #define PIN_S0 D3    // selección del multiplexor 74HC4052
 #define PIN_S1 D4
-#define PIN_LED D2   // LED rojo
+#define PIN_LED D2
 
-// Canales del multiplexor: 0 = X, 1 = Y, 2 = Z (todos salen por A0)
-// Calibración (prueba P01): poner cada eje hacia arriba y hacia abajo y anotar A0
-//   CERO = (arriba + abajo) / 2        CUENTAS_POR_G = (arriba - abajo) / 2
-// Valores medidos por Juan Pablo el 27/11 (antes: 512, 512, 512 y 102)
-//   X: arriba 634, abajo 423      Y: arriba 637, abajo 430      Z: arriba 585.78, abajo 393.31
-//   CUENTAS_POR_G = promedio de los 3 ejes (105.5, 103.5 y 96.24)
+// Calibración (Juan Pablo, 27/11): cada eje hacia arriba y hacia abajo
+// cero = (arriba + abajo) / 2, cuentas por g = (arriba - abajo) / 2 y se promedian los 3 ejes
 const float CERO_X = 528.5;
 const float CERO_Y = 533.5;
 const float CERO_Z = 489.5;
@@ -65,7 +40,7 @@ const float Z_INCLINADA = 0.7;    // Z menor a 0.7 g = inclinada más de ~45°
 const unsigned long TIEMPO_INCLINADA = 10000;   // 10 s inclinada = mala orientación
 
 float x = 0, y = 0, z = 1;
-float zPromedio = 1;     // promedio de Z del último segundo (la posición "en reposo")
+float zPromedio = 1;     // Z en reposo
 float sumaZ = 0;
 int muestras = 0;
 
@@ -74,7 +49,7 @@ unsigned long ultimoSegundo = 0;
 unsigned long ultimoEnvio = 0;
 unsigned long ultimoGolpe = 0;     // para no contar el mismo golpe varias veces
 unsigned long ledGolpeHasta = 0;   // el LED se queda prendido 3 s después de un golpe
-unsigned long inclinadaDesde = 0;  // 0 = no está inclinada
+unsigned long inclinadaDesde = 0;
 bool malOrientada = false;
 unsigned long inicioOrientacion = 0;
 
@@ -82,21 +57,19 @@ unsigned long inicioOrientacion = 0;
 WiFiClient espClient;
 PubSubClient client(espClient);
 
-// Cola de mensajes: todo mensaje (datos y eventos) se guarda aquí primero
-// y luego se manda. Si no hay internet, se quedan guardados (máximo 60) y
-// se mandan en orden cuando regresa la conexión (60 mensajes = unos 50 min sin señal).
+// Cola: si no hay internet se guardan hasta 60 mensajes y se mandan al reconectar
 const int TAM_COLA = 60;
 String colaTopico[TAM_COLA];
 String colaTexto[TAM_COLA];
-unsigned long colaHora[TAM_COLA];   // millis() del momento en que se creó cada mensaje
-int enCola = 0;                     // cuántos mensajes hay guardados
-int seq = 0;                        // número de mensaje, sirve para seguirlo hasta la base
+unsigned long colaHora[TAM_COLA];
+int enCola = 0;
+int seq = 0;                        // para seguir el mensaje hasta la base
 
 unsigned long ultimoIntentoMqtt = 0;
-bool wifiPrendido = true;           // false = apagado a propósito por el modo ahorro
-unsigned long inicioConexion = 0;   // cuándo se prendió el Wi-Fi
-unsigned long ultimaConexion = 0;   // cuándo se apagó por última vez
-bool hayUrgente = false;            // hay un evento CRITICA esperando
+bool wifiPrendido = true;
+unsigned long inicioConexion = 0;
+unsigned long ultimaConexion = 0;
+bool hayUrgente = false;
 bool estabaConectado = false;
 unsigned long inicioSinConexion = 0;
 
@@ -106,8 +79,7 @@ void setup_wifi() {
   Serial.print("Conectando WiFi --> ");
   Serial.println(WIFI_SSID);
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-  // Esperamos máximo 10 s. Si no conecta, el nodo sigue midiendo sin internet
-  // y el ESP8266 sigue intentando conectarse solo.
+  // espera máximo 10 s, si no conecta sigue midiendo sin internet
   int intentos = 0;
   while (WiFi.status() != WL_CONNECTED && intentos < 20) {
     delay(500);
@@ -123,8 +95,7 @@ void setup_wifi() {
   }
 }
 
-// Guarda un mensaje en la cola. El texto va sin la llave final "}" porque
-// al mandarlo le agregamos cuántos segundos esperó ("espera").
+// se guarda sin la } del final porque al mandarlo se le agrega "espera"
 void guardarEnCola(String topico, String texto) {
   if (enCola >= TAM_COLA) {
     Serial.println("[COLA] llena, este mensaje se pierde");
@@ -140,20 +111,18 @@ void guardarEnCola(String topico, String texto) {
   }
 }
 
-// Manda los mensajes guardados, del más viejo al más nuevo
 void mandarCola() {
   int enviados = 0;
   while (enviados < enCola && client.connected()) {
-    unsigned long espera = (millis() - colaHora[enviados]) / 1000;  // segundos en la cola
+    unsigned long espera = (millis() - colaHora[enviados]) / 1000;
     String mensaje = colaTexto[enviados] + ",\"espera\":" + String(espera) + "}";
     if (!client.publish(colaTopico[enviados].c_str(), mensaje.c_str())) {
-      break;  // si falla, se vuelve a intentar en la siguiente vuelta del loop
+      break;  // si falla, se intenta en la siguiente vuelta
     }
     Serial.println("[MQTT] -> " + colaTopico[enviados] + " " + mensaje);
     enviados++;
-    delay(20);  // pausa corta para no saturar al broker
+    delay(20);
   }
-  // Los que no se mandaron se recorren al inicio de la cola
   for (int i = enviados; i < enCola; i++) {
     colaTopico[i - enviados] = colaTopico[i];
     colaTexto[i - enviados] = colaTexto[i];
@@ -170,7 +139,6 @@ void mandarDatos(String variables) {
 }
 
 // Evento: {"nodo":"nodoX","seq":16,"tipo":"apertura","fase":"fin","nivel":"ADVERTENCIA","v":38.5,"dur":74,"espera":0}
-// fase = inicio, fin o puntual. "dur" (segundos que duró) solo va en los de fin.
 void mandarEvento(String tipo, String fase, String nivel, float valor, unsigned long duracion) {
   seq++;
   String texto = "{\"nodo\":\"" + String(NODO) + "\",\"seq\":" + String(seq) +
@@ -182,20 +150,18 @@ void mandarEvento(String tipo, String fase, String nivel, float valor, unsigned 
   Serial.println("[EVENTO] " + tipo + " " + fase + " " + nivel);
   guardarEnCola(TOPICO_EVENTOS, texto);
   if (nivel == "CRITICA") {
-    hayUrgente = true;   // con el modo ahorro, un evento CRITICA no espera los 5 min
+    hayUrgente = true;   // los eventos CRITICA no esperan al modo ahorro
   }
 }
 
-// Estado: se manda directo (no pasa por la cola). "pend" = mensajes en la cola
+// el estado se manda directo, sin pasar por la cola
 void mandarEstado(String estado) {
   String texto = "{\"nodo\":\"" + String(NODO) + "\",\"est\":\"" + estado + "\",\"pend\":" + String(enCola) + "}";
   client.publish(TOPICO_ESTADO.c_str(), texto.c_str());
   Serial.println("[MQTT] -> " + TOPICO_ESTADO + " " + texto);
 }
 
-// Reconexión sin bloquear: intenta una vez cada 5 s y mientras tanto el
-// nodo sigue midiendo y actuando (a diferencia del ejemplo de clase, que
-// se queda esperando en un while).
+// reconecta sin bloquear (el ejemplo de clase se quedaba en un while)
 void reconnect() {
   if (millis() - ultimoIntentoMqtt < 5000) return;
   ultimoIntentoMqtt = millis();
@@ -210,23 +176,22 @@ void reconnect() {
   }
 }
 
-// Se llama en cada vuelta del loop
 void revisarConexion() {
-  revisarAhorro();         // solo hace algo si AHORRO_WIFI = true
+  revisarAhorro();
   if (!wifiPrendido) {
-    return;                // Wi-Fi apagado a propósito: no hay nada que revisar
+    return;
   }
   if (!client.connected()) {
     reconnect();
   }
   bool conectado = client.connected();
-  // Se perdió la conexión: se anota el evento (se manda cuando regrese)
+  // se perdió la conexión
   if (estabaConectado && !conectado) {
     inicioSinConexion = millis();
     Serial.println("[MQTT] se perdió la conexión, los mensajes se guardan en la cola");
     mandarEvento("sin_conexion", "inicio", "INFORMATIVA", 0, 0);
   }
-  // Regresó la conexión: evento de fin con los segundos que estuvo sin red
+  // regresó la conexión
   if (!estabaConectado && conectado && inicioSinConexion > 0) {
     unsigned long duracion = (millis() - inicioSinConexion) / 1000;
     mandarEvento("sin_conexion", "fin", "INFORMATIVA", 0, duracion);
@@ -234,18 +199,16 @@ void revisarConexion() {
   }
   estabaConectado = conectado;
   if (conectado) {
-    client.loop();   // revisa si llegó algún mensaje
+    client.loop();
     mandarCola();
   }
 }
 
-// ---- Modo ahorro (AHORRO_WIFI) ----
-// Con AHORRO_WIFI = true el Wi-Fi se apaga y el nodo sigue midiendo y
-// guardando en la cola. Cada 5 min (o si hay un evento CRITICA) prende el
-// Wi-Fi, manda todo lo guardado y lo vuelve a apagar. La placa no se
-// reinicia (no es deep sleep), así que no se pierde nada.
-const unsigned long CADA_CONEXION = 300000;       // 5 min con el Wi-Fi apagado
-const unsigned long TIEMPO_MAX_CONEXION = 20000;  // si en 20 s no logra mandar, se rinde hasta la siguiente vuelta
+// ---- Modo ahorro ----
+// Con AHORRO_WIFI = true el Wi-Fi se apaga y cada 5 min (o con un evento CRITICA)
+// se prende para mandar lo guardado. No es deep sleep, la placa no se reinicia.
+const unsigned long CADA_CONEXION = 300000;
+const unsigned long TIEMPO_MAX_CONEXION = 20000;  // si en 20 s no manda, lo deja para la siguiente
 
 void prenderWifi() {
   Serial.println("[AHORRO] prendiendo Wi-Fi, mensajes guardados: " + String(enCola));
@@ -258,14 +221,14 @@ void prenderWifi() {
 }
 
 void apagarWifi() {
-  delay(100);              // tiempo para que salga lo último que se publicó
+  delay(100);
   client.disconnect();
   WiFi.disconnect(true);
   WiFi.mode(WIFI_OFF);
   WiFi.forceSleepBegin();
   delay(1);
   wifiPrendido = false;
-  estabaConectado = false; // la desconexión fue a propósito: no es evento sin_conexion
+  estabaConectado = false;
   ultimaConexion = millis();
   Serial.println("[AHORRO] Wi-Fi apagado");
 }
@@ -279,7 +242,6 @@ void revisarAhorro() {
     }
     return;
   }
-  // Wi-Fi prendido: se apaga cuando ya mandó todo, o si tardó demasiado
   bool listo = client.connected() && enCola == 0 && millis() - inicioConexion > 2000;
   bool tardo = millis() - inicioConexion > TIEMPO_MAX_CONEXION;
   if (listo || tardo) {
@@ -291,30 +253,27 @@ void revisarAhorro() {
 }
 
 void iniciarConexion() {
-  WiFi.persistent(false);  // no reescribir la red en la flash cada vez que se conecta
+  WiFi.persistent(false);
   setup_wifi();
   inicioConexion = millis();
   client.setServer(MQTT_SERVER, 1883);
   client.setCallback(callback);
-  client.setSocketTimeout(3);  // si el broker no contesta, no se queda trabado mucho tiempo
+  client.setSocketTimeout(3);
   espClient.setTimeout(3000);
 }
-// ---- Fin de la parte común ----
 // ---- Parte del nodo 2 ----
 
 void callback(char* topic, byte* payload, unsigned int length) {
-  // este nodo no recibe mensajes
 }
 
-// Lee un eje del acelerómetro (en g) eligiendo el canal del multiplexor
 float leerEje(int canal, float cero) {
   digitalWrite(PIN_S0, (canal == 1 || canal == 3) ? HIGH : LOW);
   digitalWrite(PIN_S1, (canal == 2 || canal == 3) ? HIGH : LOW);
-  delayMicroseconds(200);   // tiempo para que se estabilice la lectura
+  delayMicroseconds(200);
   return (analogRead(A0) - cero) / CUENTAS_POR_G;
 }
 
-// Cada 10 ms: lee Z y revisa si hubo un golpe (un cambio brusco contra el reposo)
+// cada 10 ms: revisa si hubo golpe
 void revisarGolpe() {
   z = leerEje(2, CERO_Z);
   sumaZ = sumaZ + z;
@@ -334,7 +293,7 @@ void revisarGolpe() {
   }
 }
 
-// Cada segundo: promedio de Z, lectura de X y Y, y revisión de la orientación
+// cada segundo: revisa la orientación
 void revisarOrientacion() {
   zPromedio = sumaZ / muestras;
   sumaZ = 0;
@@ -379,25 +338,21 @@ void setup() {
 void loop() {
   revisarConexion();
 
-  // Leer Z cada 10 ms (100 veces por segundo) para no perder los golpes
   if (millis() - ultimaMuestra >= 10) {
     ultimaMuestra = millis();
     revisarGolpe();
   }
 
-  // Cada segundo revisar la orientación
   if (millis() - ultimoSegundo >= 1000 && muestras > 0) {
     ultimoSegundo = millis();
     revisarOrientacion();
   }
 
-  // Mandar datos cada minuto
   if (millis() - ultimoEnvio >= CADA_ENVIO) {
     ultimoEnvio = millis();
     mandarDatos("\"acc_z\":" + String(zPromedio, 2));
   }
 
-  // LED rojo: 3 s después de un golpe, o fijo mientras está mal orientada
   if (malOrientada || millis() < ledGolpeHasta) {
     digitalWrite(PIN_LED, HIGH);
   } else {
