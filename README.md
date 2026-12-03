@@ -20,11 +20,11 @@ Sensores → NodeMCU → Wi-Fi → MQTT (broker.hivemq.com) → backend Node.js 
 Botón ON/OFF/AUTO → POST /api/comando → backend → MQTT → nodo1 → relevador → ventilador
 ```
 
-- **Nodos:** cada uno lee sus sensores, decide sus alarmas y mueve su actuador aunque no haya internet. Si se cae la red, guarda hasta 60 mensajes y los manda al reconectar.
-- **Broker MQTT:** `broker.hivemq.com:1883`. Todos los tópicos empiezan con `TC1004BEquipo2/cadenaFrio/`.
-- **Backend (`backend/index.js`):** es lo único que toca MySQL. Recibe los mensajes, los revisa y los guarda. Cada 30 s revisa qué nodos dejaron de reportar y publica el color del semáforo. Además ofrece la API HTTP.
-- **MySQL (`medifrio`):** 5 tablas: `nodos`, `variables`, `sensores` (catálogos), `mediciones` y `eventos` (historial).
-- **Node-RED:** el tablero. **No se conecta a MySQL**: todo se lo pide a la API.
+- Nodos: cada uno lee sus sensores, decide sus alarmas y mueve su actuador aunque no haya internet. Si se cae la red, guarda hasta 60 mensajes y los manda al reconectar.
+- Broker MQTT: `broker.hivemq.com:1883`. Todos los tópicos empiezan con `TC1004BEquipo2/cadenaFrio/`.
+- Backend (`backend/index.js`): es lo único que toca MySQL. Recibe los mensajes, los revisa y los guarda. Cada 30 s revisa qué nodos dejaron de reportar y publica el color del semáforo. Además ofrece la API HTTP.
+- MySQL (`medifrio`): 5 tablas: `nodos`, `variables`, `sensores` (catálogos), `mediciones` y `eventos` (historial).
+- Node-RED: el tablero. **No se conecta a MySQL**: todo se lo pide a la API.
 
 ### Los 5 nodos
 
@@ -36,7 +36,7 @@ Botón ON/OFF/AUTO → POST /api/comando → backend → MQTT → nodo1 → rele
 | nodo4 | Rubén | Presencia y ambiente exterior | PIR (D6), DHT11 fuera (D5), batería (A0) | LED verde (D2) | 4 pilas AA | Modo ahorro |
 | nodo5 | Diego | 2.º punto de temperatura y semáforo | DHT11 dentro (D5), batería (A0) | LED RGB (D1, D2, D6) | 4 pilas AA | Siempre encendido |
 
-**Modo ahorro:** el Wi-Fi se apaga y se prende cada 5 min para mandar lo guardado. Los eventos CRÍTICOS (golpe fuerte, mala orientación) salen al momento. Los nodos 1 y 5 no lo usan porque tienen que recibir mensajes (comandos y semáforo).
+Modo ahorro: el Wi-Fi se apaga y se prende cada 5 min para mandar lo guardado. Los eventos CRÍTICOS (golpe fuerte, mala orientación) salen al momento. Los nodos 1 y 5 no lo usan porque tienen que recibir mensajes (comandos y semáforo).
 
 ### Tópicos MQTT (BASE = `TC1004BEquipo2/cadenaFrio`)
 
@@ -74,7 +74,6 @@ backend/      index.js, package.json, config.example.js
 sql/          01_esquema, 02_catalogos, 03_usuarios, 04_consultas_verificacion, 05_etapa4_ahorro
 nodered/      medifrio_tablero_flows.json (tablero) y LEEME_TABLERO.md (cómo instalarlo)
 fritzing/     Diagramas de conexiones de cada nodo (.fzz)
-CAMBIOS_ETAPA4.txt   Qué cambió en la última etapa y por qué
 ```
 
 ---
