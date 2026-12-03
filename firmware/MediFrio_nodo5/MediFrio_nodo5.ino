@@ -200,9 +200,9 @@ void revisarConexion() {
 }
 
 // ---- Modo ahorro ----
-// Con AHORRO_WIFI = true el Wi-Fi se apaga y cada 5 min (o con un evento CRITICA)
+// Con AHORRO_WIFI = true el Wi-Fi se apaga y cada minuto (o con un evento CRITICA)
 // se prende para mandar lo guardado. No es deep sleep, la placa no se reinicia.
-const unsigned long CADA_CONEXION = 300000;
+const unsigned long CADA_CONEXION = 60000;   // 1 min (antes eran 5)
 const unsigned long TIEMPO_MAX_CONEXION = 20000;  // si en 20 s no manda, lo deja para la siguiente
 
 void prenderWifi() {

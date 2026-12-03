@@ -21,8 +21,7 @@ const String TOPICO_ESTADO  = BASE + NODO + "/estado";
 
 const unsigned long CADA_ENVIO = 60000;
 
-// true = modo ahorro (el Wi-Fi se prende cada 5 min). Para P07 y P10 se puede poner false.
-// Con true hay que correr sql/05_etapa4_ahorro.sql
+// true = modo ahorro (el Wi-Fi se prende cada minuto). Para P07 y P10 se puede poner false.
 const bool AHORRO_WIFI = true;
 #define PIN_DHT D5
 #define PIN_PIR D6
@@ -194,9 +193,9 @@ void revisarConexion() {
 }
 
 // ---- Modo ahorro ----
-// Con AHORRO_WIFI = true el Wi-Fi se apaga y cada 5 min (o con un evento CRITICA)
+// Con AHORRO_WIFI = true el Wi-Fi se apaga y cada minuto (o con un evento CRITICA)
 // se prende para mandar lo guardado. No es deep sleep, la placa no se reinicia.
-const unsigned long CADA_CONEXION = 300000;
+const unsigned long CADA_CONEXION = 60000;   // 1 min (antes eran 5)
 const unsigned long TIEMPO_MAX_CONEXION = 20000;  // si en 20 s no manda, lo deja para la siguiente
 
 void prenderWifi() {

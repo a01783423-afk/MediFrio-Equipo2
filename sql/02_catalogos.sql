@@ -12,11 +12,6 @@ INSERT INTO nodos (id_nodo, funcion, ubicacion, intervalo_envio_s) VALUES
 ON DUPLICATE KEY UPDATE funcion = VALUES(funcion), ubicacion = VALUES(ubicacion),
   intervalo_envio_s = VALUES(intervalo_envio_s);
 
--- Si activan AHORRO_WIFI = true en los nodos 2, 3 y 4, corran esta línea para que
--- el backend espere 11 min (y no 3) antes de marcarlos sin conexión:
--- UPDATE nodos SET intervalo_envio_s = 300 WHERE id_nodo IN ('nodo2','nodo3','nodo4');
--- Para regresar:  UPDATE nodos SET intervalo_envio_s = 60;
-
 -- rango_min / rango_max = rango físico del sensor (fuera de él la lectura es inválida)
 -- lim_min / lim_max     = límites de la aplicación (fuera de ellos hay alarma)
 INSERT INTO variables (id_variable, nombre, unidad, rango_min, rango_max, lim_min, lim_max) VALUES

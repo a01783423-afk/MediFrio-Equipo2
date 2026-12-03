@@ -1,9 +1,6 @@
--- Correr en Workbench cuando los nodos 2, 3 y 4 tengan AHORRO_WIFI = true.
--- El backend marca un nodo sin conexión si no manda nada en (2 x intervalo_envio_s + 60) s.
--- Con 300 s el límite queda en 11 min para esos 3 nodos; los nodos 1 y 5 siguen en 3 min.
+-- Etapa 4: el modo ahorro de los nodos 2 y 4 prende el Wi-Fi cada minuto, así que el intervalo se queda en 60 s.
+-- El backend marca un nodo sin conexión si no manda nada en (2 x intervalo_envio_s + 60) s, o sea 3 min.
+-- Si antes se corrió con 300 s, esto lo regresa a 60.
 USE medifrio;
-UPDATE nodos SET intervalo_envio_s = 300 WHERE id_nodo IN ('nodo2', 'nodo3', 'nodo4');
+UPDATE nodos SET intervalo_envio_s = 60 WHERE id_nodo IN ('nodo1', 'nodo2', 'nodo3', 'nodo4', 'nodo5');
 SELECT id_nodo, intervalo_envio_s FROM nodos;
-
--- Para regresar (por ejemplo, para las pruebas P07 y P10 con AHORRO_WIFI = false):
--- UPDATE nodos SET intervalo_envio_s = 60;

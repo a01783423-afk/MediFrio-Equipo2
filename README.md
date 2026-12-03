@@ -29,11 +29,11 @@ Botón ON/OFF/AUTO -> POST /api/comando -> backend -> MQTT -> nodo1 -> relevador
 |---|---|---|---|---|---|---|
 | nodo1 | Alonso | Control térmico | DHT11 dentro (D5), batería (A0) | Relevador (D1) + ventilador | 4 pilas AA | Siempre encendido |
 | nodo2 | Juan Pablo | Golpes y orientación | ADXL335 por 74HC4052 (A0, D3, D4) | LED rojo (D2) | 4 pilas AA | Modo ahorro |
-| nodo3 | Patricio | Apertura y luz | HC-SR04 (D6/D7), fotorresistencia (A0) | LED amarillo (D2) | Power bank | Modo ahorro |
+| nodo3 | Patricio | Apertura y luz | HC-SR04 (D6/D7), fotorresistencia (A0) | LED amarillo (D2) | Power bank | Siempre encendido |
 | nodo4 | Rubén | Presencia y ambiente exterior | PIR (D6), DHT11 fuera (D5), batería (A0) | LED verde (D2) | 4 pilas AA | Modo ahorro |
 | nodo5 | Diego | 2.º punto de temperatura y semáforo | DHT11 dentro (D5), batería (A0) | LED RGB (D1, D2, D6) | 4 pilas AA | Siempre encendido |
 
-Modo ahorro: el Wi-Fi se apaga y se prende cada 5 min para mandar lo guardado. Los eventos CRÍTICOS (golpe fuerte, mala orientación) salen al momento. Los nodos 1 y 5 no lo usan porque tienen que recibir mensajes (comandos y semáforo).
+Modo ahorro (nodos 2 y 4): el Wi-Fi se apaga y se prende cada minuto para mandar lo guardado. Los eventos CRÍTICOS (golpe fuerte, mala orientación) salen al momento. Los nodos 1 y 5 no lo usan porque tienen que recibir mensajes (comandos y semáforo), y el nodo3 tampoco porque con el Wi-Fi apagado gastaba tan poco que el power bank se apagaba solo.
 
 ### Tópicos MQTT (BASE = `TC1004BEquipo2/cadenaFrio`)
 
@@ -152,7 +152,8 @@ Semáforo del nodo5: rojo con temperatura alta en el nodo5; amarillo con tempera
 | curl con JSON responde "Expected property name" | Correrlo en cmd, no en PowerShell |
 | El ventilador se prende solo cada vez que el nodo1 se reconecta | Quedó un `ON` retenido: mandar `AUTO` al terminar las pruebas |
 | bat_v marca ~7 V con USB | `CON_PILAS = false` mientras esté con USB |
-| Los nodos 2, 3 o 4 salen SIN_CONEXION | Correr `05_etapa4_ahorro.sql` (intervalo de 300 s) |
+| Un nodo sale SIN_CONEXION aunque sí manda datos | Correr `05_etapa4_ahorro.sql` (deja el intervalo en 60 s) |
+| El power bank del nodo3 se apaga solo | Dejar `AHORRO_WIFI = false` en el nodo3 |
 | Semáforo siempre en rojo | Los DHT11 de los nodos 1 y 5 tienen que estar dentro de la hielera fría |
 
 ## 6. Seguridad
