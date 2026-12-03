@@ -1,0 +1,14 @@
+{
+  "name": "medifrio-backend",
+  "version": "4.0.0",
+  "description": "MediFrío - backend de la entrega final (MQTT -> MySQL + API para Node-RED)",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "mqtt": "^5.10.4",
+    "mysql2": "^3.12.0"
+  }
+}

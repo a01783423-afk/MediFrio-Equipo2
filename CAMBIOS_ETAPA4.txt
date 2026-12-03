@@ -1,0 +1,97 @@
+MediFrío - Cambios para la Etapa 4
+====================================
+
+En el código, cada cambio está marcado con  [CAMBIO ETAPA 4]  (búscalo con Ctrl+F).
+Los 5 sketches compilan para NodeMCU 1.0 (ESP-12E Module).
+
+1. Wi-Fi: un solo hotspot para los 5 nodos (todos los nodos)
+   Antes: Tec-IoT.  Ahora: WIFI_SSID "MediFrio" y WIFI_PASSWORD "TU_CONTRASENA_WIFI".
+   Qué hacer: en el celular del hotspot poner ese nombre y esa contraseña.
+   - Android: Ajustes > Zona Wi-Fi > nombre y contraseña.
+   - iPhone: el nombre del hotspot es el nombre del teléfono (Ajustes > General >
+     Información > Nombre). Activar "Maximizar compatibilidad".
+   Si prefieren otro nombre, se cambia en los 5 sketches (línea WIFI_SSID).
+
+2. Modo ahorro prendido (nodos 2, 3 y 4)
+   Antes: AHORRO_WIFI = false.  Ahora: true.
+   El Wi-Fi se apaga y se prende cada 5 min para mandar lo guardado.
+   Los eventos CRITICA (golpe fuerte, mala orientación) salen al momento.
+   OBLIGATORIO junto con esto, en Workbench (archivo sql/05_etapa4_ahorro.sql):
+     UPDATE nodos SET intervalo_envio_s = 300 WHERE id_nodo IN ('nodo2','nodo3','nodo4');
+   Sin esto el backend los marca "sin conexión" a los 3 min y el semáforo se pone amarillo.
+   Para P07 y P10 (ver cada mensaje al momento) se puede subir el código con false.
+   Los nodos 1 y 5 no cambian: necesitan el Wi-Fi siempre prendido para recibir
+   comandos y el color del semáforo.
+
+3. Límite del ventilador (nodo1)
+   En AUTO el ventilador dura máximo 5 min prendido y descansa 5 min.
+   Al empezar el descanso manda el estado VENTILADOR_PAUSA y al terminar VENTILADOR_LISTO.
+   Con los comandos ON u OFF no hay límite (manda la persona).
+   Cualquier comando nuevo cancela el descanso.
+
+4. Batería (nodos 1, 4 y 5) - NO se cambió, es decisión de cada quien
+   CON_PILAS se queda en false. Cambiarlo a true solo en el nodo que ya esté
+   conectado a las 4 pilas AA (nodos 1, 4 y 5). Con USB o power bank manda un
+   voltaje falso. Fuentes finales: nodos 1, 2, 4 y 5 con 4 pilas AA; nodo3 con
+   power bank (el nodo2 va con pilas pero no mide batería porque A0 lo usa el sensor).
+
+Lo que NO se hizo y por qué
+- Transistor para apagar el HC-SR04 (nodo3): el nodo3 va con power bank y el
+  HC-SR04 gasta poco, así que casi no ahorra. Se propone quitarlo de los compromisos.
+- Light sleep con el PIR (nodo4): el modo ahorro ya apaga el Wi-Fi, que es lo
+  que más gasta. Se propone quitarlo de los compromisos.
+
+5. Presencia mínima de 3 s (nodo4)
+   Nuestro PIR manda pulsos de menos de 1 s: el LED verde solo parpadeaba y los
+   eventos salían con "dur":0. Ahora la presencia se mantiene 3 s después de la
+   última detección (PRESENCIA_MIN = 3000). Si se mueve otra vez antes de 3 s,
+   sigue contando como la misma presencia.
+
+6. Calibración del acelerómetro (nodo2)
+   CERO_X = 528.5, CERO_Y = 533.5, CERO_Z = 489.5, CUENTAS_POR_G = 101.75
+   (antes 512, 512, 512 y 102). Medidos con la gravedad, +1 g y -1 g en cada eje.
+
+7. Nodo3 menos sensible
+   Antes una o dos lecturas raras mandaban "apertura" o "luz" y al segundo el "fin".
+   Ahora abrir, cerrar, prender luz y apagar luz necesitan 3 lecturas seguidas (3 s)
+   (LECTURAS_SEGUIDAS = 3). La luz se apaga hasta bajar a la mitad del margen, para
+   que no rebote cuando está justo en el límite. MARGEN_CM y MARGEN_LUZ siguen en 3 cm
+   y 30; se ajustan con la tabla de calibración de Patricio.
+
+8. Divisor de batería del nodo1 con resistencias de 10 kOhm
+   Antes: VIN - 1k - 1k - A0 - 1k - GND.  Ahora: VIN - 10k - 10k - A0 - 10k - GND
+   (las dos de arriba en fila; la unión de la 2.ª y la 3.ª va a A0).
+   El factor pasa de 3.0 a 3.06 (FACTOR_DIVISOR), porque el divisor interno del
+   NodeMCU en A0 (220k + 100k) queda en paralelo con la de abajo: 10k || 320k = 9.7k
+   y (20k + 9.7k) / 9.7k = 3.06. Los nodos 4 y 5 siguen con 1k y factor 3.0.
+   El nodo1 va con pilas: al conectarlas, subir el código con CON_PILAS = true.
+
+=====================================================================
+Cambios para el tablero (Node-RED) - 30/11
+=====================================================================
+En el código están marcados con  [CAMBIO ETAPA 4 - tablero].
+
+9. Backend (backend/index.js) - lo actualiza Diego
+   Rutas nuevas: GET /api/ultimas, GET /api/historial, GET /api/indicadores,
+   y filtro ?nivel= en GET /api/eventos. Las rutas de antes no cambian.
+   El backend ahora también escucha nodo1/comandos (con retain) para saber
+   el modo del ventilador, y guarda el último color del semáforo.
+   config.js NO cambia. config.example.js ya no trae la llave real.
+
+10. Tablero (nodered/medifrio_tablero_flows.json) - lo instala Diego
+    3 páginas: Monitoreo, Indicadores, Historial y eventos.
+    Pasos de instalación y explicación de cada componente en nodered/LEEME_TABLERO.md.
+
+11. nodo1 avisa cada cambio del ventilador - lo sube Alonso
+    Antes solo mandaba VENTILADOR_ON/OFF al recibir un comando; en AUTO el
+    ventilador prendía sin avisar. Ahora manda nodo1/estado cada vez que
+    prende, apaga o entra en descanso (VENTILADOR_PAUSA), y al reconectarse.
+
+12. sql/02_catalogos.sql: N1_batv ahora dice "Divisor 20k/10k" (antes 2k/1k).
+    Para actualizarlo, volver a correr 02_catalogos.sql (no borra datos).
+
+13. Fuente final de cada nodo (30/11): nodos 1, 2, 4 y 5 con 4 pilas AA; nodo3 con
+    power bank. En los nodos 1, 4 y 5 poner CON_PILAS = true al conectar las pilas.
+    Ojo nodo1: el relevador y el ventilador toman la corriente de VIN (~6 V con pilas
+    nuevas). Es un poco más de sus 5 V nominales; si el ventilador se calienta o
+    suena forzado, avisar.

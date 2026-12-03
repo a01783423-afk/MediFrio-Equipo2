@@ -1,0 +1,2966 @@
+[
+ {
+  "id": "mf_tab_tablero",
+  "type": "tab",
+  "label": "MediFrío - Tablero",
+  "disabled": false,
+  "info": "Tablero del proyecto MediFrío (Equipo 2).\n\nConsume la API del backend (Node.js) con el encabezado x-api-key.\nAntes de usarlo: abrir el nodo 'Configuración' y poner la URL del backend y la llave."
+ },
+ {
+  "id": "mf_ui_base",
+  "type": "ui-base",
+  "name": "MediFrío",
+  "path": "/dashboard",
+  "appIcon": "",
+  "includeClientData": true,
+  "acceptsClientConfig": [
+   "ui-notification",
+   "ui-control"
+  ],
+  "showPathInSidebar": false,
+  "headerContent": "page",
+  "navigationStyle": "default",
+  "titleBarStyle": "default",
+  "showReconnectNotification": true,
+  "notificationDisplayTime": 5,
+  "showDisconnectNotification": true,
+  "allowInstall": false
+ },
+ {
+  "id": "mf_ui_theme",
+  "type": "ui-theme",
+  "name": "MediFrío",
+  "colors": {
+   "surface": "#0b3d5c",
+   "primary": "#0b6e99",
+   "bgPage": "#eef3f6",
+   "groupBg": "#ffffff",
+   "groupOutline": "#cfdbe3"
+  },
+  "sizes": {
+   "density": "default",
+   "pagePadding": "12px",
+   "groupGap": "12px",
+   "groupBorderRadius": "6px",
+   "widgetGap": "10px"
+  }
+ },
+ {
+  "id": "mf_pg_monitoreo",
+  "type": "ui-page",
+  "name": "Monitoreo",
+  "ui": "mf_ui_base",
+  "path": "/monitoreo",
+  "icon": "thermometer",
+  "layout": "grid",
+  "theme": "mf_ui_theme",
+  "breakpoints": [
+   {
+    "name": "Default",
+    "px": 0,
+    "cols": 3
+   },
+   {
+    "name": "Tablet",
+    "px": 576,
+    "cols": 6
+   },
+   {
+    "name": "Small Desktop",
+    "px": 768,
+    "cols": 9
+   },
+   {
+    "name": "Desktop",
+    "px": 1024,
+    "cols": 12
+   }
+  ],
+  "order": 1,
+  "className": "",
+  "visible": "true",
+  "disabled": "false"
+ },
+ {
+  "id": "mf_pg_indicadores",
+  "type": "ui-page",
+  "name": "Indicadores",
+  "ui": "mf_ui_base",
+  "path": "/indicadores",
+  "icon": "chart-box",
+  "layout": "grid",
+  "theme": "mf_ui_theme",
+  "breakpoints": [
+   {
+    "name": "Default",
+    "px": 0,
+    "cols": 3
+   },
+   {
+    "name": "Tablet",
+    "px": 576,
+    "cols": 6
+   },
+   {
+    "name": "Small Desktop",
+    "px": 768,
+    "cols": 9
+   },
+   {
+    "name": "Desktop",
+    "px": 1024,
+    "cols": 12
+   }
+  ],
+  "order": 2,
+  "className": "",
+  "visible": "true",
+  "disabled": "false"
+ },
+ {
+  "id": "mf_pg_historial",
+  "type": "ui-page",
+  "name": "Historial y eventos",
+  "ui": "mf_ui_base",
+  "path": "/historial",
+  "icon": "history",
+  "layout": "grid",
+  "theme": "mf_ui_theme",
+  "breakpoints": [
+   {
+    "name": "Default",
+    "px": 0,
+    "cols": 3
+   },
+   {
+    "name": "Tablet",
+    "px": 576,
+    "cols": 6
+   },
+   {
+    "name": "Small Desktop",
+    "px": 768,
+    "cols": 9
+   },
+   {
+    "name": "Desktop",
+    "px": 1024,
+    "cols": 12
+   }
+  ],
+  "order": 3,
+  "className": "",
+  "visible": "true",
+  "disabled": "false"
+ },
+ {
+  "id": "mf_g_estado",
+  "type": "ui-group",
+  "name": "Estado general del sistema",
+  "page": "mf_pg_monitoreo",
+  "width": "12",
+  "height": "1",
+  "order": 1,
+  "showTitle": true,
+  "className": "",
+  "visible": "true",
+  "disabled": "false",
+  "groupType": "default"
+ },
+ {
+  "id": "mf_g_temp",
+  "type": "ui-group",
+  "name": "Temperatura (°C) — rango permitido 2 a 8 °C",
+  "page": "mf_pg_monitoreo",
+  "width": "6",
+  "height": "1",
+  "order": 2,
+  "showTitle": true,
+  "className": "",
+  "visible": "true",
+  "disabled": "false",
+  "groupType": "default"
+ },
+ {
+  "id": "mf_g_vent",
+  "type": "ui-group",
+  "name": "Ventilador del nodo1 (actuador)",
+  "page": "mf_pg_monitoreo",
+  "width": "6",
+  "height": "1",
+  "order": 3,
+  "showTitle": true,
+  "className": "",
+  "visible": "true",
+  "disabled": "false",
+  "groupType": "default"
+ },
+ {
+  "id": "mf_g_actuales",
+  "type": "ui-group",
+  "name": "Última lectura de cada sensor",
+  "page": "mf_pg_monitoreo",
+  "width": "6",
+  "height": "1",
+  "order": 4,
+  "showTitle": true,
+  "className": "",
+  "visible": "true",
+  "disabled": "false",
+  "groupType": "default"
+ },
+ {
+  "id": "mf_g_nodos",
+  "type": "ui-group",
+  "name": "Conectividad de los 5 nodos",
+  "page": "mf_pg_monitoreo",
+  "width": "6",
+  "height": "1",
+  "order": 5,
+  "showTitle": true,
+  "className": "",
+  "visible": "true",
+  "disabled": "false",
+  "groupType": "default"
+ },
+ {
+  "id": "mf_g_periodo",
+  "type": "ui-group",
+  "name": "Periodo de análisis",
+  "page": "mf_pg_indicadores",
+  "width": "12",
+  "height": "1",
+  "order": 1,
+  "showTitle": true,
+  "className": "",
+  "visible": "true",
+  "disabled": "false",
+  "groupType": "default"
+ },
+ {
+  "id": "mf_g_ind",
+  "type": "ui-group",
+  "name": "Indicadores de la cadena de frío",
+  "page": "mf_pg_indicadores",
+  "width": "12",
+  "height": "1",
+  "order": 2,
+  "showTitle": true,
+  "className": "",
+  "visible": "true",
+  "disabled": "false",
+  "groupType": "default"
+ },
+ {
+  "id": "mf_g_itemp",
+  "type": "ui-group",
+  "name": "I1 · Detalle de temperatura por nodo",
+  "page": "mf_pg_indicadores",
+  "width": "12",
+  "height": "1",
+  "order": 3,
+  "showTitle": true,
+  "className": "",
+  "visible": "true",
+  "disabled": "false",
+  "groupType": "default"
+ },
+ {
+  "id": "mf_g_hper",
+  "type": "ui-group",
+  "name": "Periodo de las gráficas",
+  "page": "mf_pg_historial",
+  "width": "12",
+  "height": "1",
+  "order": 1,
+  "showTitle": true,
+  "className": "",
+  "visible": "true",
+  "disabled": "false",
+  "groupType": "default"
+ },
+ {
+  "id": "mf_g_htemp",
+  "type": "ui-group",
+  "name": "Temperatura (°C)",
+  "page": "mf_pg_historial",
+  "width": "6",
+  "height": "1",
+  "order": 2,
+  "showTitle": true,
+  "className": "",
+  "visible": "true",
+  "disabled": "false",
+  "groupType": "default"
+ },
+ {
+  "id": "mf_g_hhum",
+  "type": "ui-group",
+  "name": "Humedad relativa (%)",
+  "page": "mf_pg_historial",
+  "width": "6",
+  "height": "1",
+  "order": 3,
+  "showTitle": true,
+  "className": "",
+  "visible": "true",
+  "disabled": "false",
+  "groupType": "default"
+ },
+ {
+  "id": "mf_g_hacc",
+  "type": "ui-group",
+  "name": "Aceleración eje Z (g) — nodo2",
+  "page": "mf_pg_historial",
+  "width": "4",
+  "height": "1",
+  "order": 4,
+  "showTitle": true,
+  "className": "",
+  "visible": "true",
+  "disabled": "false",
+  "groupType": "default"
+ },
+ {
+  "id": "mf_g_hdist",
+  "type": "ui-group",
+  "name": "Distancia a la tapa (cm) — nodo3",
+  "page": "mf_pg_historial",
+  "width": "4",
+  "height": "1",
+  "order": 5,
+  "showTitle": true,
+  "className": "",
+  "visible": "true",
+  "disabled": "false",
+  "groupType": "default"
+ },
+ {
+  "id": "mf_g_hluz",
+  "type": "ui-group",
+  "name": "Luz dentro de la caja (ADC 0-1023) — nodo3",
+  "page": "mf_pg_historial",
+  "width": "4",
+  "height": "1",
+  "order": 6,
+  "showTitle": true,
+  "className": "",
+  "visible": "true",
+  "disabled": "false",
+  "groupType": "default"
+ },
+ {
+  "id": "mf_g_eventos",
+  "type": "ui-group",
+  "name": "Últimos eventos y alarmas",
+  "page": "mf_pg_historial",
+  "width": "12",
+  "height": "1",
+  "order": 7,
+  "showTitle": true,
+  "className": "",
+  "visible": "true",
+  "disabled": "false",
+  "groupType": "default"
+ },
+ {
+  "id": "mfc001",
+  "type": "comment",
+  "name": "0. Configuración: URL del backend y llave de la API (editar aquí)",
+  "info": "Se corre una vez al iniciar. Cambiar la llave por la de backend/config.js. No subir la llave real a GitHub.",
+  "x": 274,
+  "y": 90,
+  "wires": [],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfs002",
+  "type": "change",
+  "name": "Configuración",
+  "rules": [
+   {
+    "t": "set",
+    "p": "apiUrl",
+    "pt": "global",
+    "to": "http://localhost:3000",
+    "tot": "str"
+   },
+   {
+    "t": "set",
+    "p": "apiKey",
+    "pt": "global",
+    "to": "PONER_AQUI_LA_LLAVE_DE_config.js",
+    "tot": "str"
+   },
+   {
+    "t": "set",
+    "p": "horasIndicadores",
+    "pt": "global",
+    "to": "24",
+    "tot": "num"
+   },
+   {
+    "t": "set",
+    "p": "horasHistorial",
+    "pt": "global",
+    "to": "6",
+    "tot": "num"
+   }
+  ],
+  "action": "",
+  "property": "",
+  "from": "",
+  "to": "",
+  "reg": false,
+  "x": 380,
+  "y": 135,
+  "wires": [
+   []
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfi003",
+  "type": "inject",
+  "name": "al iniciar",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": true,
+  "onceDelay": "0.1",
+  "topic": "",
+  "payload": "",
+  "payloadType": "date",
+  "x": 130,
+  "y": 135,
+  "wires": [
+   [
+    "mfs002"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfc004",
+  "type": "comment",
+  "name": "1. Página Monitoreo — se actualiza cada 10 s",
+  "info": "",
+  "x": 198,
+  "y": 210,
+  "wires": [],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mft005",
+  "type": "ui-template",
+  "group": "mf_g_estado",
+  "page": "",
+  "ui": "",
+  "name": "Tarjeta estado general",
+  "order": 1,
+  "width": "0",
+  "height": "0",
+  "head": "",
+  "templateScope": "local",
+  "className": "",
+  "storeOutMessages": true,
+  "passthru": false,
+  "resendOnRefresh": true,
+  "x": 1130,
+  "y": 255,
+  "wires": [
+   []
+  ],
+  "format": "<template>\n  <div v-if=\"msg && msg.payload && msg.payload.sistema\" class=\"mf-estado\">\n    <div class=\"mf-sem\" :style=\"{ background: colores[msg.payload.sistema.semaforo] || '#9e9e9e' }\">\n      {{ (msg.payload.sistema.semaforo || 'sin dato').toUpperCase() }}\n    </div>\n    <div class=\"mf-col\">\n      <div class=\"mf-k\">Semáforo de la red</div>\n      <div class=\"mf-s\">{{ textoSemaforo[msg.payload.sistema.semaforo] || 'Esperando la primera revisión del backend' }}</div>\n      <div class=\"mf-s\">Revisión del backend: {{ msg.payload.sistema.ultima_revision || '—' }}</div>\n    </div>\n    <div class=\"mf-col\">\n      <div class=\"mf-k\">Nodos en línea</div>\n      <div class=\"mf-v\">{{ msg.payload.energia_red.nodos_en_linea }} / {{ msg.payload.energia_red.nodos_total }}</div>\n      <div class=\"mf-s\" v-if=\"msg.payload.energia_red.nodos_sin_conexion.length\">Sin conexión: {{ msg.payload.energia_red.nodos_sin_conexion.join(', ') }}</div>\n    </div>\n    <div class=\"mf-col\">\n      <div class=\"mf-k\">Tapa (nodo3)</div>\n      <div class=\"mf-v\">{{ msg.payload.aperturas.abierto_ahora ? 'ABIERTA' : 'Cerrada' }}</div>\n    </div>\n    <div class=\"mf-col\">\n      <div class=\"mf-k\">Orientación (nodo2)</div>\n      <div class=\"mf-v\">{{ msg.payload.orientacion.abierto_ahora ? 'INCORRECTA' : 'Correcta' }}</div>\n    </div>\n  </div>\n  <div v-else class=\"mf-s\">Esperando datos de la API…</div>\n  <div class=\"mf-src\">Origen: GET /api/indicadores (backend → MySQL) y semáforo calculado por el backend cada 30 s · actualización cada 10 s</div>\n</template>\n<script>\nexport default {\n  data () {\n    return {\n      colores: { verde: '#2e9d57', amarillo: '#e0a800', rojo: '#d23c3c' },\n      textoSemaforo: {\n        verde: 'Todo en orden: sin alarmas abiertas y los 5 nodos reportando',\n        amarillo: 'Advertencia abierta, golpe leve reciente o un nodo sin reportar',\n        rojo: 'Alarma CRÍTICA abierta (temperatura alta u orientación) o golpe fuerte reciente'\n      }\n    }\n  }\n}\n</script>\n<style>\n.mf-estado { display:flex; gap:24px; align-items:center; flex-wrap:wrap; }\n.mf-sem { width:120px; height:120px; border-radius:50%; color:#fff; font-weight:700; font-size:18px;\n          display:flex; align-items:center; justify-content:center; box-shadow:0 2px 6px rgba(0,0,0,.25); }\n.mf-col { min-width:150px; }\n.mf-k { font-size:13px; color:#5b6b76; text-transform:uppercase; letter-spacing:.04em; }\n.mf-v { font-size:26px; font-weight:700; color:#0b3d5c; }\n.mf-s { font-size:13px; color:#5b6b76; }\n.mf-src { margin-top:10px; font-size:11px; color:#8a99a3; }\n</style>",
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff006",
+  "type": "function",
+  "name": "¿Respuesta 200?",
+  "func": "if (msg.statusCode === 200) { node.status({fill:'green',shape:'dot',text:'OK ' + new Date().toLocaleTimeString()}); return [msg, null]; }\nnode.status({fill:'red',shape:'ring',text:'Error ' + msg.statusCode});\nnode.warn('La API respondió ' + msg.statusCode + ': ' + JSON.stringify(msg.payload));\nmsg.payload = {error: true, statusCode: msg.statusCode};\nreturn [null, msg];",
+  "outputs": 2,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 880,
+  "y": 255,
+  "wires": [
+   [
+    "mft005",
+    "mff033"
+   ],
+   []
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfh007",
+  "type": "http request",
+  "name": "GET /api/indicadores?horas=1",
+  "method": "use",
+  "ret": "obj",
+  "paytoqs": "ignore",
+  "url": "",
+  "tls": "",
+  "persist": false,
+  "proxy": "",
+  "insecureHTTPParser": false,
+  "authType": "",
+  "senderr": false,
+  "headers": [],
+  "x": 630,
+  "y": 255,
+  "wires": [
+   [
+    "mff006"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff008",
+  "type": "function",
+  "name": "petición",
+  "func": "// Arma la petición a la API con la llave en el encabezado x-api-key\nmsg.url = global.get('apiUrl') + '/api/indicadores?horas=1';\nmsg.method = 'GET';\nmsg.headers = { 'x-api-key': global.get('apiKey') };\nreturn msg;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 380,
+  "y": 255,
+  "wires": [
+   [
+    "mfh007"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfi009",
+  "type": "inject",
+  "name": "cada 10 s",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "10",
+  "crontab": "",
+  "once": true,
+  "onceDelay": "2",
+  "topic": "",
+  "payload": "",
+  "payloadType": "date",
+  "x": 130,
+  "y": 255,
+  "wires": [
+   [
+    "mff008"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfg010",
+  "type": "ui-gauge",
+  "name": "nodo1",
+  "group": "mf_g_temp",
+  "order": 1,
+  "value": "payload",
+  "valueType": "msg",
+  "width": "2",
+  "height": "3",
+  "gtype": "gauge-half",
+  "gstyle": "rounded",
+  "title": "nodo1 · dentro",
+  "alwaysShowTitle": true,
+  "floatingTitlePosition": "top-left",
+  "units": "°C",
+  "icon": "",
+  "prefix": "",
+  "suffix": "",
+  "segments": [
+   {
+    "from": "-5",
+    "color": "#1e88e5"
+   },
+   {
+    "from": "2",
+    "color": "#2e9d57"
+   },
+   {
+    "from": "8",
+    "color": "#d23c3c"
+   }
+  ],
+  "min": "-5",
+  "max": "30",
+  "sizeThickness": 16,
+  "sizeGap": 4,
+  "sizeKeyThickness": 8,
+  "styleRounded": true,
+  "styleGlow": false,
+  "className": "",
+  "x": 1380,
+  "y": 390,
+  "wires": [],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfg011",
+  "type": "ui-gauge",
+  "name": "nodo5",
+  "group": "mf_g_temp",
+  "order": 2,
+  "value": "payload",
+  "valueType": "msg",
+  "width": "2",
+  "height": "3",
+  "gtype": "gauge-half",
+  "gstyle": "rounded",
+  "title": "nodo5 · dentro",
+  "alwaysShowTitle": true,
+  "floatingTitlePosition": "top-left",
+  "units": "°C",
+  "icon": "",
+  "prefix": "",
+  "suffix": "",
+  "segments": [
+   {
+    "from": "-5",
+    "color": "#1e88e5"
+   },
+   {
+    "from": "2",
+    "color": "#2e9d57"
+   },
+   {
+    "from": "8",
+    "color": "#d23c3c"
+   }
+  ],
+  "min": "-5",
+  "max": "30",
+  "sizeThickness": 16,
+  "sizeGap": 4,
+  "sizeKeyThickness": 8,
+  "styleRounded": true,
+  "styleGlow": false,
+  "className": "",
+  "x": 1380,
+  "y": 435,
+  "wires": [],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfg012",
+  "type": "ui-gauge",
+  "name": "nodo4",
+  "group": "mf_g_temp",
+  "order": 3,
+  "value": "payload",
+  "valueType": "msg",
+  "width": "2",
+  "height": "3",
+  "gtype": "gauge-half",
+  "gstyle": "rounded",
+  "title": "nodo4 · ambiente exterior",
+  "alwaysShowTitle": true,
+  "floatingTitlePosition": "top-left",
+  "units": "°C",
+  "icon": "",
+  "prefix": "",
+  "suffix": "",
+  "segments": [
+   {
+    "from": "-5",
+    "color": "#7e8c96"
+   }
+  ],
+  "min": "-5",
+  "max": "30",
+  "sizeThickness": 16,
+  "sizeGap": 4,
+  "sizeKeyThickness": 8,
+  "styleRounded": true,
+  "styleGlow": false,
+  "className": "",
+  "x": 1380,
+  "y": 480,
+  "wires": [],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfn013",
+  "type": "ui-template",
+  "group": "mf_g_temp",
+  "page": "",
+  "ui": "",
+  "name": "nota temperatura",
+  "order": 4,
+  "width": "0",
+  "height": "0",
+  "head": "",
+  "templateScope": "local",
+  "className": "",
+  "storeOutMessages": true,
+  "passthru": false,
+  "resendOnRefresh": true,
+  "x": 1380,
+  "y": 525,
+  "wires": [
+   []
+  ],
+  "format": "<template>\n  <div class=\"mf-nota\">{{ msg.payload }}</div>\n</template>\n<style>\n.mf-nota { font-size: 12px; color: #5b6b76; }\n.mf-grande { font-size: 16px; font-weight: 600; color: #0b3d5c; }\n</style>",
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfb014",
+  "type": "ui-table",
+  "group": "mf_g_actuales",
+  "name": "tabla lecturas",
+  "label": "",
+  "order": 1,
+  "width": 6,
+  "height": 0,
+  "maxrows": 0,
+  "passthru": false,
+  "autocols": false,
+  "showSearch": false,
+  "deselect": true,
+  "selectionType": "none",
+  "columns": [
+   {
+    "title": "Nodo",
+    "key": "nodo",
+    "keyType": "key",
+    "type": "text",
+    "width": "",
+    "align": "start"
+   },
+   {
+    "title": "Variable",
+    "key": "variable",
+    "keyType": "key",
+    "type": "text",
+    "width": "",
+    "align": "start"
+   },
+   {
+    "title": "Valor",
+    "key": "valor",
+    "keyType": "key",
+    "type": "text",
+    "width": "",
+    "align": "end"
+   },
+   {
+    "title": "Estado",
+    "key": "estado",
+    "keyType": "key",
+    "type": "text",
+    "width": "",
+    "align": "center"
+   },
+   {
+    "title": "Hace",
+    "key": "hace",
+    "keyType": "key",
+    "type": "text",
+    "width": "",
+    "align": "end"
+   }
+  ],
+  "mobileBreakpoint": "sm",
+  "mobileBreakpointType": "defaults",
+  "action": "replace",
+  "className": "",
+  "x": 1380,
+  "y": 570,
+  "wires": [],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff015",
+  "type": "function",
+  "name": "repartir lecturas",
+  "func": "// Reparte /api/ultimas: 3 gauges de temperatura, una nota y la tabla de lecturas\nconst filas = msg.payload;\nconst temp = (nodo) => filas.find(f => f.id_nodo === nodo && f.id_variable === 'temp');\nconst salida = [null, null, null, null, null];\nconst n1 = temp('nodo1'), n5 = temp('nodo5'), n4 = temp('nodo4');\nif (n1) salida[0] = { payload: n1.valor };\nif (n5) salida[1] = { payload: n5.valor };\nif (n4) salida[2] = { payload: n4.valor };\nconst hace = (s) => s < 60 ? s + ' s' : Math.round(s / 60) + ' min';\nsalida[3] = { payload: 'Los nodos 1 y 5 tienen el DHT11 dentro de la hielera; el nodo4 mide el ambiente de afuera. ' +\n  'Fuente: GET /api/ultimas (última lectura válida de cada sensor en MySQL), cada 10 s.' };\nsalida[4] = { payload: filas.map(f => ({\n  nodo: f.id_nodo,\n  variable: f.nombre,\n  valor: f.valor + ' ' + f.unidad,\n  estado: f.estado,\n  hace: hace(f.seg_desde)\n})) };\nreturn salida;",
+  "outputs": 5,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 1130,
+  "y": 390,
+  "wires": [
+   [
+    "mfg010"
+   ],
+   [
+    "mfg011"
+   ],
+   [
+    "mfg012"
+   ],
+   [
+    "mfn013"
+   ],
+   [
+    "mfb014"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff016",
+  "type": "function",
+  "name": "¿Respuesta 200?",
+  "func": "if (msg.statusCode === 200) { node.status({fill:'green',shape:'dot',text:'OK ' + new Date().toLocaleTimeString()}); return [msg, null]; }\nnode.status({fill:'red',shape:'ring',text:'Error ' + msg.statusCode});\nnode.warn('La API respondió ' + msg.statusCode + ': ' + JSON.stringify(msg.payload));\nmsg.payload = {error: true, statusCode: msg.statusCode};\nreturn [null, msg];",
+  "outputs": 2,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 880,
+  "y": 390,
+  "wires": [
+   [
+    "mff015"
+   ],
+   []
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfh017",
+  "type": "http request",
+  "name": "GET /api/ultimas",
+  "method": "use",
+  "ret": "obj",
+  "paytoqs": "ignore",
+  "url": "",
+  "tls": "",
+  "persist": false,
+  "proxy": "",
+  "insecureHTTPParser": false,
+  "authType": "",
+  "senderr": false,
+  "headers": [],
+  "x": 630,
+  "y": 390,
+  "wires": [
+   [
+    "mff016"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff018",
+  "type": "function",
+  "name": "petición",
+  "func": "// Arma la petición a la API con la llave en el encabezado x-api-key\nmsg.url = global.get('apiUrl') + '/api/ultimas';\nmsg.method = 'GET';\nmsg.headers = { 'x-api-key': global.get('apiKey') };\nreturn msg;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 380,
+  "y": 390,
+  "wires": [
+   [
+    "mfh017"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfi087",
+  "type": "inject",
+  "name": "cada 10 s",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "10",
+  "crontab": "",
+  "once": true,
+  "onceDelay": "2",
+  "topic": "",
+  "payload": "",
+  "payloadType": "date",
+  "x": 130,
+  "y": 390,
+  "wires": [
+   [
+    "mff018"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfb019",
+  "type": "ui-table",
+  "group": "mf_g_nodos",
+  "name": "tabla nodos",
+  "label": "",
+  "order": 1,
+  "width": 6,
+  "height": 0,
+  "maxrows": 0,
+  "passthru": false,
+  "autocols": false,
+  "showSearch": false,
+  "deselect": true,
+  "selectionType": "none",
+  "columns": [
+   {
+    "title": "Nodo",
+    "key": "nodo",
+    "keyType": "key",
+    "type": "text",
+    "width": "",
+    "align": "start"
+   },
+   {
+    "title": "Función",
+    "key": "funcion",
+    "keyType": "key",
+    "type": "text",
+    "width": "",
+    "align": "start"
+   },
+   {
+    "title": "Conexión",
+    "key": "conexion",
+    "keyType": "key",
+    "type": "text",
+    "width": "",
+    "align": "center"
+   },
+   {
+    "title": "Último estado",
+    "key": "estado",
+    "keyType": "key",
+    "type": "text",
+    "width": "",
+    "align": "start"
+   },
+   {
+    "title": "Sin reportar",
+    "key": "sin_reportar",
+    "keyType": "key",
+    "type": "text",
+    "width": "",
+    "align": "end"
+   },
+   {
+    "title": "En cola",
+    "key": "pendientes",
+    "keyType": "key",
+    "type": "text",
+    "width": "",
+    "align": "end"
+   }
+  ],
+  "mobileBreakpoint": "sm",
+  "mobileBreakpointType": "defaults",
+  "action": "replace",
+  "className": "",
+  "x": 1380,
+  "y": 615,
+  "wires": [],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfn020",
+  "type": "ui-template",
+  "group": "mf_g_nodos",
+  "page": "",
+  "ui": "",
+  "name": "nota nodos",
+  "order": 2,
+  "width": "0",
+  "height": "0",
+  "head": "",
+  "templateScope": "local",
+  "className": "",
+  "storeOutMessages": true,
+  "passthru": false,
+  "resendOnRefresh": true,
+  "x": 1380,
+  "y": 660,
+  "wires": [
+   []
+  ],
+  "format": "<template>\n  <div class=\"mf-nota\">{{ msg.payload }}</div>\n</template>\n<style>\n.mf-nota { font-size: 12px; color: #5b6b76; }\n.mf-grande { font-size: 16px; font-weight: 600; color: #0b3d5c; }\n</style>",
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff021",
+  "type": "function",
+  "name": "tabla de nodos",
+  "func": "// /api/nodos -> tabla de conectividad\nconst t = (s) => s === null ? '—' : (s < 60 ? s + ' s' : Math.round(s / 60) + ' min');\nconst tabla = msg.payload.map(n => ({\n  nodo: n.id_nodo,\n  funcion: n.funcion,\n  conexion: n.en_linea ? 'EN LÍNEA' : 'SIN CONEXIÓN',\n  estado: n.estado,\n  sin_reportar: t(n.seg_sin_reportar),\n  pendientes: n.pendientes\n}));\nconst nota = { payload: 'Los nodos 2, 3 y 4 usan el modo ahorro: prenden el Wi-Fi cada 5 min, así que es normal que tengan hasta 5 min sin reportar. ' +\n  'El backend marca SIN CONEXIÓN a un nodo que no manda nada en 2 intervalos + 60 s. Fuente: GET /api/nodos, cada 10 s.' };\nreturn [{ payload: tabla }, nota];",
+  "outputs": 2,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 1130,
+  "y": 615,
+  "wires": [
+   [
+    "mfb019"
+   ],
+   [
+    "mfn020"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff022",
+  "type": "function",
+  "name": "¿Respuesta 200?",
+  "func": "if (msg.statusCode === 200) { node.status({fill:'green',shape:'dot',text:'OK ' + new Date().toLocaleTimeString()}); return [msg, null]; }\nnode.status({fill:'red',shape:'ring',text:'Error ' + msg.statusCode});\nnode.warn('La API respondió ' + msg.statusCode + ': ' + JSON.stringify(msg.payload));\nmsg.payload = {error: true, statusCode: msg.statusCode};\nreturn [null, msg];",
+  "outputs": 2,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 880,
+  "y": 615,
+  "wires": [
+   [
+    "mff021"
+   ],
+   []
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfh023",
+  "type": "http request",
+  "name": "GET /api/nodos",
+  "method": "use",
+  "ret": "obj",
+  "paytoqs": "ignore",
+  "url": "",
+  "tls": "",
+  "persist": false,
+  "proxy": "",
+  "insecureHTTPParser": false,
+  "authType": "",
+  "senderr": false,
+  "headers": [],
+  "x": 630,
+  "y": 615,
+  "wires": [
+   [
+    "mff022"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff024",
+  "type": "function",
+  "name": "petición",
+  "func": "// Arma la petición a la API con la llave en el encabezado x-api-key\nmsg.url = global.get('apiUrl') + '/api/nodos';\nmsg.method = 'GET';\nmsg.headers = { 'x-api-key': global.get('apiKey') };\nreturn msg;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 380,
+  "y": 615,
+  "wires": [
+   [
+    "mfh023"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfi088",
+  "type": "inject",
+  "name": "cada 10 s",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "10",
+  "crontab": "",
+  "once": true,
+  "onceDelay": "2",
+  "topic": "",
+  "payload": "",
+  "payloadType": "date",
+  "x": 130,
+  "y": 615,
+  "wires": [
+   [
+    "mff024"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfc025",
+  "type": "comment",
+  "name": "Control del ventilador: botones → POST /api/comando → MQTT nodo1/comandos",
+  "info": "",
+  "x": 302,
+  "y": 735,
+  "wires": [],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfn026",
+  "type": "ui-template",
+  "group": "mf_g_vent",
+  "page": "",
+  "ui": "",
+  "name": "respuesta del comando",
+  "order": 4,
+  "width": "0",
+  "height": "0",
+  "head": "",
+  "templateScope": "local",
+  "className": "",
+  "storeOutMessages": true,
+  "passthru": false,
+  "resendOnRefresh": true,
+  "x": 1130,
+  "y": 780,
+  "wires": [
+   []
+  ],
+  "format": "<template>\n  <div class=\"mf-nota\">{{ msg.payload }}</div>\n</template>\n<style>\n.mf-nota { font-size: 12px; color: #5b6b76; }\n.mf-grande { font-size: 16px; font-weight: 600; color: #0b3d5c; }\n</style>",
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mf_notif",
+  "type": "ui-notification",
+  "ui": "mf_ui_base",
+  "position": "top right",
+  "colorDefault": true,
+  "color": "#000000",
+  "displayTime": "6",
+  "showCountdown": true,
+  "outputs": 1,
+  "allowDismiss": true,
+  "dismissText": "Cerrar",
+  "allowConfirm": false,
+  "confirmText": "Confirmar",
+  "showInput": false,
+  "inputType": "text",
+  "inputLabel": "",
+  "raw": false,
+  "className": "",
+  "name": "notificación",
+  "x": 1130,
+  "y": 825,
+  "wires": [
+   []
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff027",
+  "type": "function",
+  "name": "respuesta del comando",
+  "func": "// Respuesta del POST: se muestra en el texto y en una notificación\nif (msg.statusCode === 200) {\n  return [{ payload: 'Comando ' + msg.payload.comando + ' enviado a ' + msg.payload.topico }, { payload: 'Comando ' + msg.payload.comando + ' enviado al nodo1' }];\n}\nreturn [{ payload: 'Error ' + msg.statusCode + ': ' + JSON.stringify(msg.payload) }, { payload: 'No se pudo mandar el comando (error ' + msg.statusCode + ')' }];",
+  "outputs": 2,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 880,
+  "y": 780,
+  "wires": [
+   [
+    "mfn026"
+   ],
+   [
+    "mf_notif"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfh028",
+  "type": "http request",
+  "name": "POST /api/comando",
+  "method": "use",
+  "ret": "obj",
+  "paytoqs": "ignore",
+  "url": "",
+  "tls": "",
+  "persist": false,
+  "proxy": "",
+  "insecureHTTPParser": false,
+  "authType": "",
+  "senderr": false,
+  "headers": [],
+  "x": 630,
+  "y": 780,
+  "wires": [
+   [
+    "mff027"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff029",
+  "type": "function",
+  "name": "armar POST",
+  "func": "// El botón manda ON, OFF o AUTO. Se arma el POST a la API.\nmsg.url = global.get('apiUrl') + '/api/comando';\nmsg.method = 'POST';\nmsg.headers = { 'x-api-key': global.get('apiKey'), 'Content-Type': 'application/json' };\nmsg.payload = { nodo: 'nodo1', comando: msg.payload };\nreturn msg;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 380,
+  "y": 780,
+  "wires": [
+   [
+    "mfh028"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfbg030",
+  "type": "ui-button-group",
+  "name": "ON / OFF / AUTO",
+  "group": "mf_g_vent",
+  "order": 1,
+  "width": "4",
+  "height": "1",
+  "label": "",
+  "className": "",
+  "rounded": true,
+  "useThemeColors": false,
+  "passthru": false,
+  "options": [
+   {
+    "label": "ON",
+    "icon": "fan",
+    "value": "ON",
+    "valueType": "str",
+    "color": "#0b6e99"
+   },
+   {
+    "label": "OFF",
+    "icon": "fan-off",
+    "value": "OFF",
+    "valueType": "str",
+    "color": "#5b6b76"
+   },
+   {
+    "label": "AUTO",
+    "icon": "thermometer-auto",
+    "value": "AUTO",
+    "valueType": "str",
+    "color": "#2e9d57"
+   }
+  ],
+  "topic": "topic",
+  "topicType": "msg",
+  "x": 130,
+  "y": 780,
+  "wires": [
+   [
+    "mff029"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfn031",
+  "type": "ui-template",
+  "group": "mf_g_vent",
+  "page": "",
+  "ui": "",
+  "name": "modo y estado",
+  "order": 2,
+  "width": "0",
+  "height": "0",
+  "head": "",
+  "templateScope": "local",
+  "className": "",
+  "storeOutMessages": true,
+  "passthru": false,
+  "resendOnRefresh": true,
+  "x": 1380,
+  "y": 300,
+  "wires": [
+   []
+  ],
+  "format": "<template>\n  <div class=\"mf-grande\">{{ msg.payload }}</div>\n</template>\n<style>\n.mf-nota { font-size: 12px; color: #5b6b76; }\n.mf-grande { font-size: 16px; font-weight: 600; color: #0b3d5c; }\n</style>",
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfn032",
+  "type": "ui-template",
+  "group": "mf_g_vent",
+  "page": "",
+  "ui": "",
+  "name": "nota ventilador",
+  "order": 3,
+  "width": "0",
+  "height": "0",
+  "head": "",
+  "templateScope": "local",
+  "className": "",
+  "storeOutMessages": true,
+  "passthru": false,
+  "resendOnRefresh": true,
+  "x": 1380,
+  "y": 345,
+  "wires": [
+   []
+  ],
+  "format": "<template>\n  <div class=\"mf-nota\">{{ msg.payload }}</div>\n</template>\n<style>\n.mf-nota { font-size: 12px; color: #5b6b76; }\n.mf-grande { font-size: 16px; font-weight: 600; color: #0b3d5c; }\n</style>",
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff033",
+  "type": "function",
+  "name": "modo y estado",
+  "func": "// Modo y estado del ventilador a partir de /api/indicadores (sistema)\nconst s = msg.payload.sistema;\nconst nombres = { VENTILADOR_ON: 'encendido', VENTILADOR_OFF: 'apagado', VENTILADOR_PAUSA: 'en descanso (5 min)',\n                  VENTILADOR_LISTO: 'listo (terminó el descanso)' };\nconst estado = nombres[s.estado_nodo1] || ('nodo1: ' + s.estado_nodo1);\nreturn [\n  { payload: 'Modo: ' + s.modo_ventilador + ' · Ventilador ' + estado },\n  { payload: 'AUTO: prende arriba de 8 °C y apaga abajo de 7 °C (máx. 5 min prendido y 5 min de descanso). ' +\n             'ON/OFF: manda la persona. El estado lo confirma el nodo1 por MQTT (nodo1/estado). ' +\n             'Origen: GET /api/indicadores cada 10 s; los botones mandan POST /api/comando.' },\n  { payload: s.modo_ventilador }   // marca el botón del modo actual (no manda comando)\n];",
+  "outputs": 3,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 1130,
+  "y": 300,
+  "wires": [
+   [
+    "mfn031"
+   ],
+   [
+    "mfn032"
+   ],
+   [
+    "mfbg030"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff034",
+  "type": "function",
+  "name": "¿alarma nueva?",
+  "func": "// Avisa en el tablero cuando llega una alarma CRÍTICA nueva\nconst ultimo = context.get('ultimoId');\nconst eventos = msg.payload;   // del más nuevo al más viejo\nif (!eventos.length) return null;\nconst masNuevo = eventos[0].id_evento;\ncontext.set('ultimoId', masNuevo);\nif (ultimo === undefined) return null;   // la primera vez solo se guarda dónde vamos\nconst nuevos = eventos.filter(e => e.id_evento > ultimo && e.fase !== 'fin');\nif (!nuevos.length) return null;\nconst e = nuevos[0];\nreturn { payload: 'ALARMA CRÍTICA: ' + e.tipo + ' en ' + e.id_nodo + ' (valor ' + e.valor + ') a las ' + e.inicio };",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 1130,
+  "y": 870,
+  "wires": [
+   [
+    "mf_notif"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff035",
+  "type": "function",
+  "name": "¿Respuesta 200?",
+  "func": "if (msg.statusCode === 200) { node.status({fill:'green',shape:'dot',text:'OK ' + new Date().toLocaleTimeString()}); return [msg, null]; }\nnode.status({fill:'red',shape:'ring',text:'Error ' + msg.statusCode});\nnode.warn('La API respondió ' + msg.statusCode + ': ' + JSON.stringify(msg.payload));\nmsg.payload = {error: true, statusCode: msg.statusCode};\nreturn [null, msg];",
+  "outputs": 2,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 880,
+  "y": 870,
+  "wires": [
+   [
+    "mff034"
+   ],
+   []
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfh036",
+  "type": "http request",
+  "name": "GET /api/eventos?nivel=CRITICA",
+  "method": "use",
+  "ret": "obj",
+  "paytoqs": "ignore",
+  "url": "",
+  "tls": "",
+  "persist": false,
+  "proxy": "",
+  "insecureHTTPParser": false,
+  "authType": "",
+  "senderr": false,
+  "headers": [],
+  "x": 630,
+  "y": 870,
+  "wires": [
+   [
+    "mff035"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff037",
+  "type": "function",
+  "name": "petición",
+  "func": "// Arma la petición a la API con la llave en el encabezado x-api-key\nmsg.url = global.get('apiUrl') + '/api/eventos?nivel=CRITICA&limit=10';\nmsg.method = 'GET';\nmsg.headers = { 'x-api-key': global.get('apiKey') };\nreturn msg;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 380,
+  "y": 870,
+  "wires": [
+   [
+    "mfh036"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfi089",
+  "type": "inject",
+  "name": "cada 10 s",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "10",
+  "crontab": "",
+  "once": true,
+  "onceDelay": "2",
+  "topic": "",
+  "payload": "",
+  "payloadType": "date",
+  "x": 130,
+  "y": 870,
+  "wires": [
+   [
+    "mff037"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfc038",
+  "type": "comment",
+  "name": "2. Página Indicadores — cada 30 s o al cambiar el periodo",
+  "info": "",
+  "x": 245,
+  "y": 945,
+  "wires": [],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfd039",
+  "type": "ui-dropdown",
+  "group": "mf_g_periodo",
+  "name": "periodo",
+  "label": "Calcular los indicadores de las últimas…",
+  "tooltip": "",
+  "order": 1,
+  "width": "6",
+  "height": "1",
+  "passthru": false,
+  "multiple": false,
+  "chips": false,
+  "clearable": false,
+  "options": [
+   {
+    "label": "1 hora",
+    "value": 1,
+    "type": "num"
+   },
+   {
+    "label": "6 horas",
+    "value": 6,
+    "type": "num"
+   },
+   {
+    "label": "24 horas",
+    "value": 24,
+    "type": "num"
+   },
+   {
+    "label": "7 días",
+    "value": 168,
+    "type": "num"
+   }
+  ],
+  "payload": "",
+  "topic": "topic",
+  "topicType": "msg",
+  "className": "",
+  "typeIsComboBox": false,
+  "msgTrigger": "onChange",
+  "x": 130,
+  "y": 990,
+  "wires": [
+   [
+    "mff046"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mft040",
+  "type": "ui-template",
+  "group": "mf_g_ind",
+  "page": "",
+  "ui": "",
+  "name": "tarjetas de indicadores",
+  "order": 1,
+  "width": "0",
+  "height": "0",
+  "head": "",
+  "templateScope": "local",
+  "className": "",
+  "storeOutMessages": true,
+  "passthru": false,
+  "resendOnRefresh": true,
+  "x": 1380,
+  "y": 990,
+  "wires": [
+   []
+  ],
+  "format": "<template>\n  <div v-if=\"msg && msg.payload && msg.payload.temperatura\">\n    <div class=\"mf-per\">Periodo: últimas {{ msg.payload.periodo_horas }} h · Origen: GET /api/indicadores (consultas SQL sobre mediciones y eventos)</div>\n    <div class=\"mf-grid\">\n      <div class=\"mf-card\" :class=\"claseTemp\">\n        <div class=\"mf-t\">I1 · Tiempo dentro de 2–8 °C</div>\n        <div class=\"mf-n\">{{ pctTemp }} %</div>\n        <div class=\"mf-d\">{{ minFuera }} min fuera de rango (arriba: {{ sum('minutos_arriba') }}, abajo: {{ sum('minutos_abajo') }})</div>\n        <div class=\"mf-d\">Nodos 1 y 5 · cada medición = 1 min</div>\n      </div>\n      <div class=\"mf-card\" :class=\"msg.payload.aperturas.advertencias ? 'mf-adv' : 'mf-ok'\">\n        <div class=\"mf-t\">I2 · Aperturas de la tapa</div>\n        <div class=\"mf-n\">{{ msg.payload.aperturas.cantidad }}</div>\n        <div class=\"mf-d\">{{ msg.payload.aperturas.segundos_total }} s abierta en total · la más larga {{ msg.payload.aperturas.mas_largo_s }} s</div>\n        <div class=\"mf-d\">De más de 60 s: {{ msg.payload.aperturas.advertencias }} · nodo3</div>\n      </div>\n      <div class=\"mf-card\" :class=\"msg.payload.impactos.fuertes ? 'mf-crit' : (msg.payload.impactos.leves ? 'mf-adv' : 'mf-ok')\">\n        <div class=\"mf-t\">I3 · Impactos</div>\n        <div class=\"mf-n\">{{ msg.payload.impactos.cantidad }}</div>\n        <div class=\"mf-d\">Leves (1–2 g): {{ msg.payload.impactos.leves }} · fuertes (&gt; 2 g): {{ msg.payload.impactos.fuertes }}</div>\n        <div class=\"mf-d\">Golpe más fuerte: {{ msg.payload.impactos.max_g }} g · nodo2</div>\n      </div>\n      <div class=\"mf-card\" :class=\"msg.payload.orientacion.abierto_ahora ? 'mf-crit' : (msg.payload.orientacion.cantidad ? 'mf-adv' : 'mf-ok')\">\n        <div class=\"mf-t\">I4 · Orientación incorrecta</div>\n        <div class=\"mf-n\">{{ msg.payload.orientacion.cantidad }}</div>\n        <div class=\"mf-d\">{{ msg.payload.orientacion.segundos_total }} s mal orientada (inclinada &gt; 45° por 10 s o más)</div>\n        <div class=\"mf-d\">{{ msg.payload.orientacion.abierto_ahora ? 'AHORA: mal orientada' : 'Ahora: correcta' }} · nodo2</div>\n      </div>\n      <div class=\"mf-card\" :class=\"msg.payload.energia_red.nodos_en_linea < msg.payload.energia_red.nodos_total || bateriaBaja ? 'mf-adv' : 'mf-ok'\">\n        <div class=\"mf-t\">I5 · Red y energía</div>\n        <div class=\"mf-n\">{{ msg.payload.energia_red.nodos_en_linea }}/{{ msg.payload.energia_red.nodos_total }}</div>\n        <div class=\"mf-d\">nodos en línea · cortes de red: {{ msg.payload.energia_red.cortes_conexion }} ({{ msg.payload.energia_red.segundos_sin_conexion }} s sin conexión)</div>\n        <div class=\"mf-d\" v-if=\"msg.payload.energia_red.baterias.length\">\n          Batería: <span v-for=\"b in msg.payload.energia_red.baterias\" :key=\"b.nodo\">{{ b.nodo }} {{ b.volts }} V{{ b.baja ? ' (BAJA)' : '' }} &nbsp;</span>\n        </div>\n        <div class=\"mf-d\" v-else>Batería: sin lecturas (nodos con USB o power bank)</div>\n      </div>\n      <div class=\"mf-card mf-info\">\n        <div class=\"mf-t\">Extra · Luz y presencia</div>\n        <div class=\"mf-n\">{{ msg.payload.luz.cantidad }} / {{ msg.payload.presencia.cantidad }}</div>\n        <div class=\"mf-d\">Exposiciones a luz: {{ msg.payload.luz.cantidad }} ({{ msg.payload.luz.segundos_total }} s) · nodo3</div>\n        <div class=\"mf-d\">Detecciones de presencia junto al contenedor: {{ msg.payload.presencia.cantidad }} · nodo4 (PIR)</div>\n      </div>\n    </div>\n  </div>\n  <div v-else>Esperando datos de la API…</div>\n</template>\n<script>\nexport default {\n  computed: {\n    t () { return this.msg.payload.temperatura || [] },\n    medidos () { return this.t.reduce((a, r) => a + r.minutos_medidos, 0) },\n    minFuera () { return this.sum('minutos_arriba') + this.sum('minutos_abajo') },\n    pctTemp () { return this.medidos ? (100 * (this.medidos - this.minFuera) / this.medidos).toFixed(1) : '—' },\n    claseTemp () { return this.minFuera === 0 ? 'mf-ok' : (this.pctTemp >= 95 ? 'mf-adv' : 'mf-crit') },\n    bateriaBaja () { return this.msg.payload.energia_red.baterias.some(b => b.baja) }\n  },\n  methods: {\n    sum (k) { return this.t.reduce((a, r) => a + (r[k] || 0), 0) }\n  }\n}\n</script>\n<style>\n.mf-per { font-size:12px; color:#5b6b76; margin-bottom:8px; }\n.mf-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:12px; }\n.mf-card { border-radius:8px; padding:12px 14px; border-left:6px solid #2e9d57; background:#f7faf8; }\n.mf-card.mf-ok { border-left-color:#2e9d57; background:#f2f9f4; }\n.mf-card.mf-adv { border-left-color:#e0a800; background:#fffaeb; }\n.mf-card.mf-crit { border-left-color:#d23c3c; background:#fdf1f1; }\n.mf-card.mf-info { border-left-color:#0b6e99; background:#eef6fa; }\n.mf-t { font-size:13px; font-weight:600; color:#0b3d5c; }\n.mf-n { font-size:34px; font-weight:700; color:#0b3d5c; line-height:1.2; }\n.mf-d { font-size:12px; color:#5b6b76; }\n</style>",
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfb041",
+  "type": "ui-table",
+  "group": "mf_g_itemp",
+  "name": "tabla I1",
+  "label": "",
+  "order": 1,
+  "width": 12,
+  "height": 0,
+  "maxrows": 0,
+  "passthru": false,
+  "autocols": false,
+  "showSearch": false,
+  "deselect": true,
+  "selectionType": "none",
+  "columns": [
+   {
+    "title": "Nodo",
+    "key": "nodo",
+    "keyType": "key",
+    "type": "text",
+    "width": "",
+    "align": "start"
+   },
+   {
+    "title": "Minutos medidos",
+    "key": "minutos_medidos",
+    "keyType": "key",
+    "type": "text",
+    "width": "",
+    "align": "end"
+   },
+   {
+    "title": "En rango",
+    "key": "minutos_en_rango",
+    "keyType": "key",
+    "type": "text",
+    "width": "",
+    "align": "end"
+   },
+   {
+    "title": "Arriba de 8 °C",
+    "key": "minutos_arriba",
+    "keyType": "key",
+    "type": "text",
+    "width": "",
+    "align": "end"
+   },
+   {
+    "title": "Abajo de 2 °C",
+    "key": "minutos_abajo",
+    "keyType": "key",
+    "type": "text",
+    "width": "",
+    "align": "end"
+   },
+   {
+    "title": "% en rango",
+    "key": "porcentaje_en_rango",
+    "keyType": "key",
+    "type": "text",
+    "width": "",
+    "align": "end"
+   },
+   {
+    "title": "Mín °C",
+    "key": "minima",
+    "keyType": "key",
+    "type": "text",
+    "width": "",
+    "align": "end"
+   },
+   {
+    "title": "Máx °C",
+    "key": "maxima",
+    "keyType": "key",
+    "type": "text",
+    "width": "",
+    "align": "end"
+   },
+   {
+    "title": "Prom °C",
+    "key": "promedio",
+    "keyType": "key",
+    "type": "text",
+    "width": "",
+    "align": "end"
+   }
+  ],
+  "mobileBreakpoint": "sm",
+  "mobileBreakpointType": "defaults",
+  "action": "replace",
+  "className": "",
+  "x": 1630,
+  "y": 1035,
+  "wires": [],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff042",
+  "type": "function",
+  "name": "tabla I1",
+  "func": "msg.payload = msg.payload.temperatura;\nreturn msg;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 1380,
+  "y": 1035,
+  "wires": [
+   [
+    "mfb041"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff043",
+  "type": "function",
+  "name": "¿Respuesta 200?",
+  "func": "if (msg.statusCode === 200) { node.status({fill:'green',shape:'dot',text:'OK ' + new Date().toLocaleTimeString()}); return [msg, null]; }\nnode.status({fill:'red',shape:'ring',text:'Error ' + msg.statusCode});\nnode.warn('La API respondió ' + msg.statusCode + ': ' + JSON.stringify(msg.payload));\nmsg.payload = {error: true, statusCode: msg.statusCode};\nreturn [null, msg];",
+  "outputs": 2,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 1130,
+  "y": 990,
+  "wires": [
+   [
+    "mft040",
+    "mff042"
+   ],
+   []
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfh044",
+  "type": "http request",
+  "name": "GET /api/indicadores",
+  "method": "use",
+  "ret": "obj",
+  "paytoqs": "ignore",
+  "url": "",
+  "tls": "",
+  "persist": false,
+  "proxy": "",
+  "insecureHTTPParser": false,
+  "authType": "",
+  "senderr": false,
+  "headers": [],
+  "x": 880,
+  "y": 990,
+  "wires": [
+   [
+    "mff043"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff045",
+  "type": "function",
+  "name": "petición",
+  "func": "// Arma la petición a la API con la llave en el encabezado x-api-key\nmsg.url = global.get('apiUrl') + '/api/indicadores?horas=' + global.get('horasIndicadores');\nmsg.method = 'GET';\nmsg.headers = { 'x-api-key': global.get('apiKey') };\nreturn msg;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 630,
+  "y": 990,
+  "wires": [
+   [
+    "mfh044"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff046",
+  "type": "function",
+  "name": "guardar periodo",
+  "func": "// Guarda el periodo elegido y vuelve a pedir los indicadores\nglobal.set('horasIndicadores', Number(msg.payload));\nreturn msg;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 380,
+  "y": 990,
+  "wires": [
+   [
+    "mff045"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfi047",
+  "type": "inject",
+  "name": "cada 30 s",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "30",
+  "crontab": "",
+  "once": true,
+  "onceDelay": "3",
+  "topic": "",
+  "payload": "",
+  "payloadType": "date",
+  "x": 130,
+  "y": 1080,
+  "wires": [
+   [
+    "mff045"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfi048",
+  "type": "inject",
+  "name": "valor inicial: 24 h",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": true,
+  "onceDelay": "1",
+  "topic": "",
+  "payload": "24",
+  "payloadType": "num",
+  "x": 130,
+  "y": 1125,
+  "wires": [
+   [
+    "mfd039"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfc049",
+  "type": "comment",
+  "name": "3. Página Historial — gráficas cada 60 s o al cambiar el periodo; eventos cada 10 s",
+  "info": "",
+  "x": 338,
+  "y": 1200,
+  "wires": [],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfd050",
+  "type": "ui-dropdown",
+  "group": "mf_g_hper",
+  "name": "periodo historial",
+  "label": "Mostrar las últimas…",
+  "tooltip": "",
+  "order": 1,
+  "width": "6",
+  "height": "1",
+  "passthru": false,
+  "multiple": false,
+  "chips": false,
+  "clearable": false,
+  "options": [
+   {
+    "label": "1 hora",
+    "value": 1,
+    "type": "num"
+   },
+   {
+    "label": "6 horas",
+    "value": 6,
+    "type": "num"
+   },
+   {
+    "label": "24 horas",
+    "value": 24,
+    "type": "num"
+   },
+   {
+    "label": "48 horas",
+    "value": 48,
+    "type": "num"
+   }
+  ],
+  "payload": "",
+  "topic": "topic",
+  "topicType": "msg",
+  "className": "",
+  "typeIsComboBox": false,
+  "msgTrigger": "onChange",
+  "x": 130,
+  "y": 1245,
+  "wires": [
+   [
+    "mff081"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfi051",
+  "type": "inject",
+  "name": "valor inicial: 6 h",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": true,
+  "onceDelay": "1",
+  "topic": "",
+  "payload": "6",
+  "payloadType": "num",
+  "x": 130,
+  "y": 1515,
+  "wires": [
+   [
+    "mfd050"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfn052",
+  "type": "ui-template",
+  "group": "mf_g_hper",
+  "page": "",
+  "ui": "",
+  "name": "nota historial",
+  "order": 2,
+  "width": "0",
+  "height": "0",
+  "head": "",
+  "templateScope": "local",
+  "className": "",
+  "storeOutMessages": true,
+  "passthru": false,
+  "resendOnRefresh": true,
+  "x": 1130,
+  "y": 1470,
+  "wires": [
+   []
+  ],
+  "format": "<template>\n  <div class=\"mf-nota\">{{ msg.payload }}</div>\n</template>\n<style>\n.mf-nota { font-size: 12px; color: #5b6b76; }\n.mf-grande { font-size: 16px; font-weight: 600; color: #0b3d5c; }\n</style>",
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfi053",
+  "type": "inject",
+  "name": "cada 60 s",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "60",
+  "crontab": "",
+  "once": true,
+  "onceDelay": "4",
+  "topic": "",
+  "payload": "",
+  "payloadType": "date",
+  "x": 130,
+  "y": 1560,
+  "wires": [
+   [
+    "mff079"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfch054",
+  "type": "ui-chart",
+  "group": "mf_g_htemp",
+  "name": "gráfica temperatura",
+  "label": "",
+  "order": 1,
+  "chartType": "line",
+  "category": "nodo",
+  "categoryType": "property",
+  "xAxisLabel": "",
+  "xAxisProperty": "x",
+  "xAxisPropertyType": "property",
+  "xAxisType": "time",
+  "xAxisFormat": "",
+  "xAxisFormatType": "auto",
+  "xmin": "",
+  "xmax": "",
+  "yAxisLabel": "°C",
+  "yAxisProperty": "y",
+  "yAxisPropertyType": "property",
+  "ymin": "",
+  "ymax": "",
+  "bins": 10,
+  "action": "replace",
+  "stackSeries": false,
+  "pointShape": "false",
+  "pointRadius": 4,
+  "showLegend": true,
+  "removeOlder": "7",
+  "removeOlderUnit": "86400",
+  "removeOlderPoints": "",
+  "colors": [
+   "#0b6e99",
+   "#7e8c96",
+   "#e07b00",
+   "#2CA02C",
+   "#A347E1",
+   "#D62728",
+   "#FF9896",
+   "#9467BD",
+   "#C5B0D5"
+  ],
+  "textColor": [
+   "#666666"
+  ],
+  "textColorDefault": true,
+  "gridColor": [
+   "#e5e5e5"
+  ],
+  "gridColorDefault": true,
+  "width": "12",
+  "height": "6",
+  "className": "",
+  "interpolation": "linear",
+  "x": 1880,
+  "y": 1245,
+  "wires": [
+   []
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff055",
+  "type": "function",
+  "name": "a puntos (temp)",
+  "func": "// Convierte las filas de /api/historial a puntos {x: hora, y: valor, nodo}\n// La fecha viene como 'AAAA-MM-DD hh:mm:ss' (hora de la laptop del backend)\n// Se ordenan por nodo para que cada nodo tenga siempre el mismo color\nmsg.payload = msg.payload.sort((a, b) => a.nodo.localeCompare(b.nodo) || a.fecha.localeCompare(b.fecha)).map(f => ({\n  x: new Date(f.fecha.replace(' ', 'T')).getTime(),\n  y: f.valor,\n  nodo: f.nodo\n}));\nmsg.action = 'replace';   // reemplaza la gráfica, no le agrega\nreturn msg;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 1630,
+  "y": 1245,
+  "wires": [
+   [
+    "mfch054"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff056",
+  "type": "function",
+  "name": "¿Respuesta 200?",
+  "func": "if (msg.statusCode === 200) { node.status({fill:'green',shape:'dot',text:'OK ' + new Date().toLocaleTimeString()}); return [msg, null]; }\nnode.status({fill:'red',shape:'ring',text:'Error ' + msg.statusCode});\nnode.warn('La API respondió ' + msg.statusCode + ': ' + JSON.stringify(msg.payload));\nmsg.payload = {error: true, statusCode: msg.statusCode};\nreturn [null, msg];",
+  "outputs": 2,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 1380,
+  "y": 1245,
+  "wires": [
+   [
+    "mff055"
+   ],
+   []
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfh057",
+  "type": "http request",
+  "name": "GET /api/historial?variable=temp",
+  "method": "use",
+  "ret": "obj",
+  "paytoqs": "ignore",
+  "url": "",
+  "tls": "",
+  "persist": false,
+  "proxy": "",
+  "insecureHTTPParser": false,
+  "authType": "",
+  "senderr": false,
+  "headers": [],
+  "x": 1130,
+  "y": 1245,
+  "wires": [
+   [
+    "mff056"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff058",
+  "type": "function",
+  "name": "petición temp",
+  "func": "// Arma la petición a la API con la llave en el encabezado x-api-key\nmsg.url = global.get('apiUrl') + '/api/historial?variable=temp&horas=' + global.get('horasHistorial');\nmsg.method = 'GET';\nmsg.headers = { 'x-api-key': global.get('apiKey') };\nreturn msg;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 880,
+  "y": 1245,
+  "wires": [
+   [
+    "mfh057"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfch059",
+  "type": "ui-chart",
+  "group": "mf_g_hhum",
+  "name": "gráfica humedad",
+  "label": "",
+  "order": 1,
+  "chartType": "line",
+  "category": "nodo",
+  "categoryType": "property",
+  "xAxisLabel": "",
+  "xAxisProperty": "x",
+  "xAxisPropertyType": "property",
+  "xAxisType": "time",
+  "xAxisFormat": "",
+  "xAxisFormatType": "auto",
+  "xmin": "",
+  "xmax": "",
+  "yAxisLabel": "%",
+  "yAxisProperty": "y",
+  "yAxisPropertyType": "property",
+  "ymin": "0",
+  "ymax": "100",
+  "bins": 10,
+  "action": "replace",
+  "stackSeries": false,
+  "pointShape": "false",
+  "pointRadius": 4,
+  "showLegend": true,
+  "removeOlder": "7",
+  "removeOlderUnit": "86400",
+  "removeOlderPoints": "",
+  "colors": [
+   "#0b6e99",
+   "#7e8c96",
+   "#e07b00",
+   "#2CA02C",
+   "#A347E1",
+   "#D62728",
+   "#FF9896",
+   "#9467BD",
+   "#C5B0D5"
+  ],
+  "textColor": [
+   "#666666"
+  ],
+  "textColorDefault": true,
+  "gridColor": [
+   "#e5e5e5"
+  ],
+  "gridColorDefault": true,
+  "width": "12",
+  "height": "6",
+  "className": "",
+  "interpolation": "linear",
+  "x": 1880,
+  "y": 1290,
+  "wires": [
+   []
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff060",
+  "type": "function",
+  "name": "a puntos (hum)",
+  "func": "// Convierte las filas de /api/historial a puntos {x: hora, y: valor, nodo}\n// La fecha viene como 'AAAA-MM-DD hh:mm:ss' (hora de la laptop del backend)\n// Se ordenan por nodo para que cada nodo tenga siempre el mismo color\nmsg.payload = msg.payload.sort((a, b) => a.nodo.localeCompare(b.nodo) || a.fecha.localeCompare(b.fecha)).map(f => ({\n  x: new Date(f.fecha.replace(' ', 'T')).getTime(),\n  y: f.valor,\n  nodo: f.nodo\n}));\nmsg.action = 'replace';   // reemplaza la gráfica, no le agrega\nreturn msg;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 1630,
+  "y": 1290,
+  "wires": [
+   [
+    "mfch059"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff061",
+  "type": "function",
+  "name": "¿Respuesta 200?",
+  "func": "if (msg.statusCode === 200) { node.status({fill:'green',shape:'dot',text:'OK ' + new Date().toLocaleTimeString()}); return [msg, null]; }\nnode.status({fill:'red',shape:'ring',text:'Error ' + msg.statusCode});\nnode.warn('La API respondió ' + msg.statusCode + ': ' + JSON.stringify(msg.payload));\nmsg.payload = {error: true, statusCode: msg.statusCode};\nreturn [null, msg];",
+  "outputs": 2,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 1380,
+  "y": 1290,
+  "wires": [
+   [
+    "mff060"
+   ],
+   []
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfh062",
+  "type": "http request",
+  "name": "GET /api/historial?variable=hum",
+  "method": "use",
+  "ret": "obj",
+  "paytoqs": "ignore",
+  "url": "",
+  "tls": "",
+  "persist": false,
+  "proxy": "",
+  "insecureHTTPParser": false,
+  "authType": "",
+  "senderr": false,
+  "headers": [],
+  "x": 1130,
+  "y": 1290,
+  "wires": [
+   [
+    "mff061"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff063",
+  "type": "function",
+  "name": "petición hum",
+  "func": "// Arma la petición a la API con la llave en el encabezado x-api-key\nmsg.url = global.get('apiUrl') + '/api/historial?variable=hum&horas=' + global.get('horasHistorial');\nmsg.method = 'GET';\nmsg.headers = { 'x-api-key': global.get('apiKey') };\nreturn msg;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 880,
+  "y": 1290,
+  "wires": [
+   [
+    "mfh062"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfch064",
+  "type": "ui-chart",
+  "group": "mf_g_hacc",
+  "name": "gráfica aceleración Z",
+  "label": "",
+  "order": 1,
+  "chartType": "line",
+  "category": "nodo",
+  "categoryType": "property",
+  "xAxisLabel": "",
+  "xAxisProperty": "x",
+  "xAxisPropertyType": "property",
+  "xAxisType": "time",
+  "xAxisFormat": "",
+  "xAxisFormatType": "auto",
+  "xmin": "",
+  "xmax": "",
+  "yAxisLabel": "g",
+  "yAxisProperty": "y",
+  "yAxisPropertyType": "property",
+  "ymin": "-1.2",
+  "ymax": "1.5",
+  "bins": 10,
+  "action": "replace",
+  "stackSeries": false,
+  "pointShape": "false",
+  "pointRadius": 4,
+  "showLegend": true,
+  "removeOlder": "7",
+  "removeOlderUnit": "86400",
+  "removeOlderPoints": "",
+  "colors": [
+   "#0b6e99",
+   "#7e8c96",
+   "#e07b00",
+   "#2CA02C",
+   "#A347E1",
+   "#D62728",
+   "#FF9896",
+   "#9467BD",
+   "#C5B0D5"
+  ],
+  "textColor": [
+   "#666666"
+  ],
+  "textColorDefault": true,
+  "gridColor": [
+   "#e5e5e5"
+  ],
+  "gridColorDefault": true,
+  "width": "4",
+  "height": "6",
+  "className": "",
+  "interpolation": "linear",
+  "x": 1880,
+  "y": 1335,
+  "wires": [
+   []
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff065",
+  "type": "function",
+  "name": "a puntos (acc_z)",
+  "func": "// Convierte las filas de /api/historial a puntos {x: hora, y: valor, nodo}\n// La fecha viene como 'AAAA-MM-DD hh:mm:ss' (hora de la laptop del backend)\n// Se ordenan por nodo para que cada nodo tenga siempre el mismo color\nmsg.payload = msg.payload.sort((a, b) => a.nodo.localeCompare(b.nodo) || a.fecha.localeCompare(b.fecha)).map(f => ({\n  x: new Date(f.fecha.replace(' ', 'T')).getTime(),\n  y: f.valor,\n  nodo: f.nodo\n}));\nmsg.action = 'replace';   // reemplaza la gráfica, no le agrega\nreturn msg;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 1630,
+  "y": 1335,
+  "wires": [
+   [
+    "mfch064"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff066",
+  "type": "function",
+  "name": "¿Respuesta 200?",
+  "func": "if (msg.statusCode === 200) { node.status({fill:'green',shape:'dot',text:'OK ' + new Date().toLocaleTimeString()}); return [msg, null]; }\nnode.status({fill:'red',shape:'ring',text:'Error ' + msg.statusCode});\nnode.warn('La API respondió ' + msg.statusCode + ': ' + JSON.stringify(msg.payload));\nmsg.payload = {error: true, statusCode: msg.statusCode};\nreturn [null, msg];",
+  "outputs": 2,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 1380,
+  "y": 1335,
+  "wires": [
+   [
+    "mff065"
+   ],
+   []
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfh067",
+  "type": "http request",
+  "name": "GET /api/historial?variable=acc_z",
+  "method": "use",
+  "ret": "obj",
+  "paytoqs": "ignore",
+  "url": "",
+  "tls": "",
+  "persist": false,
+  "proxy": "",
+  "insecureHTTPParser": false,
+  "authType": "",
+  "senderr": false,
+  "headers": [],
+  "x": 1130,
+  "y": 1335,
+  "wires": [
+   [
+    "mff066"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff068",
+  "type": "function",
+  "name": "petición acc_z",
+  "func": "// Arma la petición a la API con la llave en el encabezado x-api-key\nmsg.url = global.get('apiUrl') + '/api/historial?variable=acc_z&horas=' + global.get('horasHistorial');\nmsg.method = 'GET';\nmsg.headers = { 'x-api-key': global.get('apiKey') };\nreturn msg;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 880,
+  "y": 1335,
+  "wires": [
+   [
+    "mfh067"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfch069",
+  "type": "ui-chart",
+  "group": "mf_g_hdist",
+  "name": "gráfica distancia",
+  "label": "",
+  "order": 1,
+  "chartType": "line",
+  "category": "nodo",
+  "categoryType": "property",
+  "xAxisLabel": "",
+  "xAxisProperty": "x",
+  "xAxisPropertyType": "property",
+  "xAxisType": "time",
+  "xAxisFormat": "",
+  "xAxisFormatType": "auto",
+  "xmin": "",
+  "xmax": "",
+  "yAxisLabel": "cm",
+  "yAxisProperty": "y",
+  "yAxisPropertyType": "property",
+  "ymin": "0",
+  "ymax": "",
+  "bins": 10,
+  "action": "replace",
+  "stackSeries": false,
+  "pointShape": "false",
+  "pointRadius": 4,
+  "showLegend": true,
+  "removeOlder": "7",
+  "removeOlderUnit": "86400",
+  "removeOlderPoints": "",
+  "colors": [
+   "#0b6e99",
+   "#7e8c96",
+   "#e07b00",
+   "#2CA02C",
+   "#A347E1",
+   "#D62728",
+   "#FF9896",
+   "#9467BD",
+   "#C5B0D5"
+  ],
+  "textColor": [
+   "#666666"
+  ],
+  "textColorDefault": true,
+  "gridColor": [
+   "#e5e5e5"
+  ],
+  "gridColorDefault": true,
+  "width": "4",
+  "height": "6",
+  "className": "",
+  "interpolation": "linear",
+  "x": 1880,
+  "y": 1380,
+  "wires": [
+   []
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff070",
+  "type": "function",
+  "name": "a puntos (dist)",
+  "func": "// Convierte las filas de /api/historial a puntos {x: hora, y: valor, nodo}\n// La fecha viene como 'AAAA-MM-DD hh:mm:ss' (hora de la laptop del backend)\n// Se ordenan por nodo para que cada nodo tenga siempre el mismo color\nmsg.payload = msg.payload.sort((a, b) => a.nodo.localeCompare(b.nodo) || a.fecha.localeCompare(b.fecha)).map(f => ({\n  x: new Date(f.fecha.replace(' ', 'T')).getTime(),\n  y: f.valor,\n  nodo: f.nodo\n}));\nmsg.action = 'replace';   // reemplaza la gráfica, no le agrega\nreturn msg;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 1630,
+  "y": 1380,
+  "wires": [
+   [
+    "mfch069"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff071",
+  "type": "function",
+  "name": "¿Respuesta 200?",
+  "func": "if (msg.statusCode === 200) { node.status({fill:'green',shape:'dot',text:'OK ' + new Date().toLocaleTimeString()}); return [msg, null]; }\nnode.status({fill:'red',shape:'ring',text:'Error ' + msg.statusCode});\nnode.warn('La API respondió ' + msg.statusCode + ': ' + JSON.stringify(msg.payload));\nmsg.payload = {error: true, statusCode: msg.statusCode};\nreturn [null, msg];",
+  "outputs": 2,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 1380,
+  "y": 1380,
+  "wires": [
+   [
+    "mff070"
+   ],
+   []
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfh072",
+  "type": "http request",
+  "name": "GET /api/historial?variable=dist",
+  "method": "use",
+  "ret": "obj",
+  "paytoqs": "ignore",
+  "url": "",
+  "tls": "",
+  "persist": false,
+  "proxy": "",
+  "insecureHTTPParser": false,
+  "authType": "",
+  "senderr": false,
+  "headers": [],
+  "x": 1130,
+  "y": 1380,
+  "wires": [
+   [
+    "mff071"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff073",
+  "type": "function",
+  "name": "petición dist",
+  "func": "// Arma la petición a la API con la llave en el encabezado x-api-key\nmsg.url = global.get('apiUrl') + '/api/historial?variable=dist&horas=' + global.get('horasHistorial');\nmsg.method = 'GET';\nmsg.headers = { 'x-api-key': global.get('apiKey') };\nreturn msg;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 880,
+  "y": 1380,
+  "wires": [
+   [
+    "mfh072"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfch074",
+  "type": "ui-chart",
+  "group": "mf_g_hluz",
+  "name": "gráfica luz",
+  "label": "",
+  "order": 1,
+  "chartType": "line",
+  "category": "nodo",
+  "categoryType": "property",
+  "xAxisLabel": "",
+  "xAxisProperty": "x",
+  "xAxisPropertyType": "property",
+  "xAxisType": "time",
+  "xAxisFormat": "",
+  "xAxisFormatType": "auto",
+  "xmin": "",
+  "xmax": "",
+  "yAxisLabel": "ADC",
+  "yAxisProperty": "y",
+  "yAxisPropertyType": "property",
+  "ymin": "0",
+  "ymax": "",
+  "bins": 10,
+  "action": "replace",
+  "stackSeries": false,
+  "pointShape": "false",
+  "pointRadius": 4,
+  "showLegend": true,
+  "removeOlder": "7",
+  "removeOlderUnit": "86400",
+  "removeOlderPoints": "",
+  "colors": [
+   "#0b6e99",
+   "#7e8c96",
+   "#e07b00",
+   "#2CA02C",
+   "#A347E1",
+   "#D62728",
+   "#FF9896",
+   "#9467BD",
+   "#C5B0D5"
+  ],
+  "textColor": [
+   "#666666"
+  ],
+  "textColorDefault": true,
+  "gridColor": [
+   "#e5e5e5"
+  ],
+  "gridColorDefault": true,
+  "width": "4",
+  "height": "6",
+  "className": "",
+  "interpolation": "linear",
+  "x": 1880,
+  "y": 1425,
+  "wires": [
+   []
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff075",
+  "type": "function",
+  "name": "a puntos (luz)",
+  "func": "// Convierte las filas de /api/historial a puntos {x: hora, y: valor, nodo}\n// La fecha viene como 'AAAA-MM-DD hh:mm:ss' (hora de la laptop del backend)\n// Se ordenan por nodo para que cada nodo tenga siempre el mismo color\nmsg.payload = msg.payload.sort((a, b) => a.nodo.localeCompare(b.nodo) || a.fecha.localeCompare(b.fecha)).map(f => ({\n  x: new Date(f.fecha.replace(' ', 'T')).getTime(),\n  y: f.valor,\n  nodo: f.nodo\n}));\nmsg.action = 'replace';   // reemplaza la gráfica, no le agrega\nreturn msg;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 1630,
+  "y": 1425,
+  "wires": [
+   [
+    "mfch074"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff076",
+  "type": "function",
+  "name": "¿Respuesta 200?",
+  "func": "if (msg.statusCode === 200) { node.status({fill:'green',shape:'dot',text:'OK ' + new Date().toLocaleTimeString()}); return [msg, null]; }\nnode.status({fill:'red',shape:'ring',text:'Error ' + msg.statusCode});\nnode.warn('La API respondió ' + msg.statusCode + ': ' + JSON.stringify(msg.payload));\nmsg.payload = {error: true, statusCode: msg.statusCode};\nreturn [null, msg];",
+  "outputs": 2,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 1380,
+  "y": 1425,
+  "wires": [
+   [
+    "mff075"
+   ],
+   []
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfh077",
+  "type": "http request",
+  "name": "GET /api/historial?variable=luz",
+  "method": "use",
+  "ret": "obj",
+  "paytoqs": "ignore",
+  "url": "",
+  "tls": "",
+  "persist": false,
+  "proxy": "",
+  "insecureHTTPParser": false,
+  "authType": "",
+  "senderr": false,
+  "headers": [],
+  "x": 1130,
+  "y": 1425,
+  "wires": [
+   [
+    "mff076"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff078",
+  "type": "function",
+  "name": "petición luz",
+  "func": "// Arma la petición a la API con la llave en el encabezado x-api-key\nmsg.url = global.get('apiUrl') + '/api/historial?variable=luz&horas=' + global.get('horasHistorial');\nmsg.method = 'GET';\nmsg.headers = { 'x-api-key': global.get('apiKey') };\nreturn msg;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 880,
+  "y": 1425,
+  "wires": [
+   [
+    "mfh077"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff079",
+  "type": "function",
+  "name": "pedir las 5 gráficas",
+  "func": "// Se dispara cada 60 s o al cambiar el periodo\nreturn msg;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 630,
+  "y": 1245,
+  "wires": [
+   [
+    "mff058",
+    "mff063",
+    "mff068",
+    "mff073",
+    "mff078",
+    "mff080"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff080",
+  "type": "function",
+  "name": "nota",
+  "func": "return { payload: 'Fuente: GET /api/historial?variable=…&horas=… (solo lecturas válidas guardadas en MySQL). ' +\n  'Se actualiza cada 60 s. Cada línea es un nodo; cada nodo conserva su color en todas las gráficas.' };",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 880,
+  "y": 1470,
+  "wires": [
+   [
+    "mfn052"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff081",
+  "type": "function",
+  "name": "guardar periodo",
+  "func": "// Guarda el periodo elegido para las gráficas\nglobal.set('horasHistorial', Number(msg.payload));\nreturn msg;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 380,
+  "y": 1245,
+  "wires": [
+   [
+    "mff079"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfb082",
+  "type": "ui-table",
+  "group": "mf_g_eventos",
+  "name": "tabla eventos",
+  "label": "",
+  "order": 1,
+  "width": 12,
+  "height": 0,
+  "maxrows": 10,
+  "passthru": false,
+  "autocols": false,
+  "showSearch": false,
+  "deselect": true,
+  "selectionType": "none",
+  "columns": [
+   {
+    "title": "#",
+    "key": "id_evento",
+    "keyType": "key",
+    "type": "text",
+    "width": "",
+    "align": "end"
+   },
+   {
+    "title": "Nodo",
+    "key": "id_nodo",
+    "keyType": "key",
+    "type": "text",
+    "width": "",
+    "align": "start"
+   },
+   {
+    "title": "Tipo",
+    "key": "tipo",
+    "keyType": "key",
+    "type": "text",
+    "width": "",
+    "align": "start"
+   },
+   {
+    "title": "Fase",
+    "key": "fase",
+    "keyType": "key",
+    "type": "text",
+    "width": "",
+    "align": "start"
+   },
+   {
+    "title": "Nivel",
+    "key": "nivel",
+    "keyType": "key",
+    "type": "text",
+    "width": "",
+    "align": "start"
+   },
+   {
+    "title": "Valor",
+    "key": "valor",
+    "keyType": "key",
+    "type": "text",
+    "width": "",
+    "align": "end"
+   },
+   {
+    "title": "Inicio",
+    "key": "inicio",
+    "keyType": "key",
+    "type": "text",
+    "width": "",
+    "align": "start"
+   },
+   {
+    "title": "Duración (s)",
+    "key": "duracion_s",
+    "keyType": "key",
+    "type": "text",
+    "width": "",
+    "align": "end"
+   },
+   {
+    "title": "Llegó tarde",
+    "key": "diferido",
+    "keyType": "key",
+    "type": "text",
+    "width": "",
+    "align": "center"
+   }
+  ],
+  "mobileBreakpoint": "sm",
+  "mobileBreakpointType": "defaults",
+  "action": "replace",
+  "className": "",
+  "x": 1380,
+  "y": 1605,
+  "wires": [],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff083",
+  "type": "function",
+  "name": "formato eventos",
+  "func": "// Fuente: GET /api/eventos?limit=30 (tabla eventos de MySQL)\nmsg.payload = msg.payload.map(e => ({ ...e, valor: e.valor === null ? '—' : e.valor, duracion_s: e.duracion_s === null ? '—' : e.duracion_s, diferido: e.diferido ? 'sí' : 'no' }));\nreturn msg;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 1130,
+  "y": 1605,
+  "wires": [
+   [
+    "mfb082"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff084",
+  "type": "function",
+  "name": "¿Respuesta 200?",
+  "func": "if (msg.statusCode === 200) { node.status({fill:'green',shape:'dot',text:'OK ' + new Date().toLocaleTimeString()}); return [msg, null]; }\nnode.status({fill:'red',shape:'ring',text:'Error ' + msg.statusCode});\nnode.warn('La API respondió ' + msg.statusCode + ': ' + JSON.stringify(msg.payload));\nmsg.payload = {error: true, statusCode: msg.statusCode};\nreturn [null, msg];",
+  "outputs": 2,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 880,
+  "y": 1605,
+  "wires": [
+   [
+    "mff083"
+   ],
+   []
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfh085",
+  "type": "http request",
+  "name": "GET /api/eventos?limit=30",
+  "method": "use",
+  "ret": "obj",
+  "paytoqs": "ignore",
+  "url": "",
+  "tls": "",
+  "persist": false,
+  "proxy": "",
+  "insecureHTTPParser": false,
+  "authType": "",
+  "senderr": false,
+  "headers": [],
+  "x": 630,
+  "y": 1605,
+  "wires": [
+   [
+    "mff084"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mff086",
+  "type": "function",
+  "name": "petición",
+  "func": "// Arma la petición a la API con la llave en el encabezado x-api-key\nmsg.url = global.get('apiUrl') + '/api/eventos?limit=30';\nmsg.method = 'GET';\nmsg.headers = { 'x-api-key': global.get('apiKey') };\nreturn msg;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 380,
+  "y": 1605,
+  "wires": [
+   [
+    "mfh085"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ },
+ {
+  "id": "mfi090",
+  "type": "inject",
+  "name": "cada 10 s",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "10",
+  "crontab": "",
+  "once": true,
+  "onceDelay": "2",
+  "topic": "",
+  "payload": "",
+  "payloadType": "date",
+  "x": 130,
+  "y": 1605,
+  "wires": [
+   [
+    "mff086"
+   ]
+  ],
+  "z": "mf_tab_tablero"
+ }
+]
